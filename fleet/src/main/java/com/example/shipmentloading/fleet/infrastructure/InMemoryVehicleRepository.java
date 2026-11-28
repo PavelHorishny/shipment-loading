@@ -1,5 +1,7 @@
 package com.example.shipmentloading.fleet.infrastructure;
 
+import com.example.shipmentloading.fleet.application.PageQuery;
+import com.example.shipmentloading.fleet.application.PageResult;
 import com.example.shipmentloading.fleet.domain.RegistrationNumber;
 import com.example.shipmentloading.fleet.domain.Vehicle;
 
@@ -28,7 +30,17 @@ public class InMemoryVehicleRepository implements VehicleRepository {
     }
 
     @Override
-    public List<Vehicle> findAll() {
-        return new ArrayList<>(vehicles.values());
+    public PageResult<Vehicle> findAll(PageQuery query) {
+        List<Vehicle> sorted = vehicles.values().stream()
+                .sorted(Comparator.comparing(vehicle -> vehicle.getRegistrationNumber().value()))
+                .toList();
+
+        List<Vehicle> pageItems = sorted.stream()
+                .skip(query.offset())
+                .limit(query.size())
+                .toList();
+
+        return new PageResult<>(pageItems, query.page(), query.size(), sorted.size());
     }
+
 }

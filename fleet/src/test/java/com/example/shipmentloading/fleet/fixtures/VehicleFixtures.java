@@ -6,6 +6,8 @@ import com.example.shipmentloading.fleet.domain.Equipment;
 import com.example.shipmentloading.fleet.domain.RegistrationNumber;
 import com.example.shipmentloading.fleet.domain.Vehicle;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 public final class VehicleFixtures {
@@ -20,7 +22,6 @@ public final class VehicleFixtures {
         return new RegistrationNumber(DEFAULT_REGISTRATION);
     }
 
-    // Типичный фургон: 6 м x 2,4 м x 2,5 м, 3,5 т
     public static CargoSpace aCargoSpace() {
         return new CargoSpace(600, 240, 250, 3500);
     }
@@ -47,5 +48,13 @@ public final class VehicleFixtures {
                 aCargoSpace(),
                 Set.of(),
                 DEFAULT_BRANCH);
+    }
+
+    public static List<RegisterVehicleCommand> registerVehicleCommands(int count) {
+        List<RegisterVehicleCommand> commands = new ArrayList<>();
+        for (int i = 1; i <= count; i++) {
+            commands.add(aRegisterVehicleCommand(String.format("WX%05d", i)));
+        }
+        return commands;
     }
 }

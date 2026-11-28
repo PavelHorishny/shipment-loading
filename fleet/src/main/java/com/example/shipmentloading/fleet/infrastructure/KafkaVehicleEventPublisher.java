@@ -17,21 +17,11 @@ public class KafkaVehicleEventPublisher implements VehicleEventPublisher {
 
     private final KafkaTemplate<String,String> kafkaTemplate;
     private final JsonMapper jsonMapper;
+    private final VehicleEventMapper vehicleEventMapper;
     @Override
     public void publishVehicleRegistered(Vehicle vehicle) {
-        List<String> equipment = vehicle.getEquipment().stream()
-                .map(Enum::name)
-                .sorted()
-                .toList();
+        VehicleRegisteredEvent event = vehicleEventMapper.toRegisteredEvent(vehicle);
 
-        VehicleRegisteredEvent event = VehicleRegisteredEvent.of(
-                vehicle.getId(),
-                vehicle.getRegistrationNumber().value(),
-                vehicle.getHomeBranchId(),
-                vehicle.getCargoSpace().maxPayloadKg(),
-                vehicle.getCargoSpace().volumeCm3(),
-                equipment
-        );
 
         String key = vehicle.getId().toString();
         String json = jsonMapper.writeValueAsString(event);

@@ -1,5 +1,7 @@
 package com.example.shipmentloading.fleet.infrastructure;
 
+import com.example.shipmentloading.fleet.application.PageQuery;
+import com.example.shipmentloading.fleet.application.PageResult;
 import com.example.shipmentloading.fleet.domain.RegistrationNumber;
 import com.example.shipmentloading.fleet.domain.Vehicle;
 
@@ -15,5 +17,5 @@ public interface VehicleRepository {
 
     Optional<Vehicle> findByRegistrationNumber(RegistrationNumber registrationNumber);
 
-    List<Vehicle> findAll();
+    PageResult<Vehicle> findAll(PageQuery query);
 }

@@ -1,5 +1,7 @@
 package com.example.shipmentloading.fleet.web;
 
+import com.example.shipmentloading.fleet.application.PageQuery;
+import com.example.shipmentloading.fleet.application.PageResult;
 import com.example.shipmentloading.fleet.application.RegisterVehicleCommand;
 import com.example.shipmentloading.fleet.domain.CargoSpace;
 import com.example.shipmentloading.fleet.domain.RegistrationNumber;
@@ -35,9 +37,9 @@ public class VehicleController {
     }
 
     @GetMapping
-    public List<VehicleResponse> getAll() {
-        return vehicleService.getAll().stream()
-                .map(VehicleResponse::from)
-                .toList();
+    public PageResponse<VehicleResponse> getAll(@RequestParam(defaultValue = "0") int page,
+                                              @RequestParam(defaultValue = "20") int size) {
+        PageResult<Vehicle> result = vehicleService.getAll(new PageQuery(page, size));
+        return vehicleWebMapper.toPageResponse(result);
     }
 }

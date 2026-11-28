@@ -1,5 +1,7 @@
 package com.example.shipmentloading.fleet.infrastructure;
 
+import com.example.shipmentloading.fleet.application.PageQuery;
+import com.example.shipmentloading.fleet.application.PageResult;
 import com.example.shipmentloading.fleet.application.RegisterVehicleCommand;
 import com.example.shipmentloading.fleet.application.VehicleEventPublisher;
 import com.example.shipmentloading.fleet.domain.Vehicle;
@@ -36,7 +38,7 @@ public class VehicleService {
                 .orElseThrow(() -> new VehicleNotFoundException(id));
     }
 
-    public List<Vehicle> getAll() {
-        return vehicleRepository.findAll();
+    public PageResult<Vehicle> getAll(PageQuery query) {
+        return vehicleRepository.findAll(query);
     }
 }

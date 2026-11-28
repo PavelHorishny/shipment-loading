@@ -1,5 +1,6 @@
 package com.example.shipmentloading.fleet.web;
 
+import com.example.shipmentloading.fleet.application.PageResult;
 import com.example.shipmentloading.fleet.application.RegisterVehicleCommand;
 import com.example.shipmentloading.fleet.domain.CargoSpace;
 import com.example.shipmentloading.fleet.domain.RegistrationNumber;
@@ -33,4 +34,13 @@ public interface VehicleWebMapper {
     VehicleResponse toResponse(Vehicle vehicle);
 
     List<VehicleResponse> toResponses(List<Vehicle> vehicles);
+
+    default PageResponse<VehicleResponse> toPageResponse(PageResult<Vehicle> result) {
+        return new PageResponse<>(
+                toResponses(result.items()),
+                result.page(),
+                result.size(),
+                result.totalElements(),
+                result.totalPages());
+    }
 }

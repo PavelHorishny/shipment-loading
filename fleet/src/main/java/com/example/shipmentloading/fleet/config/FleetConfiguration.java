@@ -2,10 +2,7 @@ package com.example.shipmentloading.fleet.config;
 
 import com.example.shipmentloading.events.Topics;
 import com.example.shipmentloading.fleet.application.VehicleEventPublisher;
-import com.example.shipmentloading.fleet.infrastructure.InMemoryVehicleRepository;
-import com.example.shipmentloading.fleet.infrastructure.KafkaVehicleEventPublisher;
-import com.example.shipmentloading.fleet.infrastructure.VehicleRepository;
-import com.example.shipmentloading.fleet.infrastructure.VehicleService;
+import com.example.shipmentloading.fleet.infrastructure.*;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,8 +20,8 @@ public class FleetConfiguration {
 
     @Bean
     public VehicleEventPublisher vehicleEventPublisher(KafkaTemplate<String,String> kafkaTemplate,
-                                                       JsonMapper jsonMapper) {
-        return new KafkaVehicleEventPublisher(kafkaTemplate, jsonMapper);
+                                                       JsonMapper jsonMapper, VehicleEventMapper vehicleEventMapper) {
+        return new KafkaVehicleEventPublisher(kafkaTemplate, jsonMapper, vehicleEventMapper);
     }
 
     @Bean
