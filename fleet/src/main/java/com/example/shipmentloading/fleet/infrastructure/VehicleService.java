@@ -1,5 +1,6 @@
 package com.example.shipmentloading.fleet.infrastructure;
 
+import com.example.shipmentloading.fleet.application.VehicleEventPublisher;
 import com.example.shipmentloading.fleet.domain.CargoSpace;
 import com.example.shipmentloading.fleet.domain.Equipment;
 import com.example.shipmentloading.fleet.domain.RegistrationNumber;
@@ -16,6 +17,7 @@ import java.util.UUID;
 public class VehicleService {
 
     private final VehicleRepository vehicleRepository;
+    private final VehicleEventPublisher vehicleEventPublisher;
 
     public Vehicle register(RegistrationNumber registrationNumber, CargoSpace cargoSpace,
                             Set<Equipment> equipment, String homeBranchId) {
@@ -25,6 +27,7 @@ public class VehicleService {
 
         Vehicle vehicle = Vehicle.register(registrationNumber, cargoSpace, equipment, homeBranchId);
         vehicleRepository.save(vehicle);
+        vehicleEventPublisher.publishVehicleRegistered(vehicle);
         return vehicle;
     }
 
