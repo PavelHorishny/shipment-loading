@@ -8,6 +8,9 @@ import com.example.shipmentloading.fleet.web.exceptions.VehicleNotFoundException
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static com.example.shipmentloading.fleet.fixtures.VehicleFixtures.*;
+
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -29,8 +32,7 @@ class VehicleServiceTest {
 
     @Test
     void shouldRegisterAndFindVehicle() {
-        Vehicle registered = registerVehicle("WX12345");
-
+        Vehicle registered = vehicleService.register(aRegisterVehicleCommand());
         Vehicle found = vehicleService.getById(registered.getId());
 
         assertEquals(registered, found);
@@ -38,9 +40,9 @@ class VehicleServiceTest {
 
     @Test
     void shouldNotRegisterSameRegistrationNumberTwice() {
-        registerVehicle("WX12345");
+        vehicleService.register(aRegisterVehicleCommand());
 
-        assertThrows(VehicleAlreadyExistsException.class, () -> registerVehicle("wx 12345"));
+        assertThrows(VehicleAlreadyExistsException.class, () -> vehicleService.register(aRegisterVehicleCommand("wx 12345")));
     }
 
     @Test
@@ -48,27 +50,21 @@ class VehicleServiceTest {
         assertThrows(VehicleNotFoundException.class, () -> vehicleService.getById(UUID.randomUUID()));
     }
 
-    private Vehicle registerVehicle(String registrationNumber) {
-        return vehicleService.register(
-                new RegistrationNumber(registrationNumber),
-                new CargoSpace(600, 240, 250, 3500),
-                Set.of(),
-                "WAW-1");
-    }
+
 
     @Test
     void shouldPublishEventWhenVehicleRegistered() {
-        Vehicle registered = registerVehicle("WX12345");
+        Vehicle registered = vehicleService.register(aRegisterVehicleCommand("WX12345"));
 
         assertEquals(List.of(registered), publishedVehicles);
     }
 
     @Test
     void shouldNotPublishEventWhenRegistrationFails() {
-        registerVehicle("WX12345");
+        vehicleService.register(aRegisterVehicleCommand("WX12345"));
         publishedVehicles.clear();
 
-        assertThrows(VehicleAlreadyExistsException.class, () -> registerVehicle("WX12345"));
+        assertThrows(VehicleAlreadyExistsException.class, () -> vehicleService.register(aRegisterVehicleCommand("WX12345")));
         assertTrue(publishedVehicles.isEmpty());
     }
 }

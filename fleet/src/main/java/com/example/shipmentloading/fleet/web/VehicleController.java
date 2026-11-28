@@ -1,5 +1,6 @@
 package com.example.shipmentloading.fleet.web;
 
+import com.example.shipmentloading.fleet.application.RegisterVehicleCommand;
 import com.example.shipmentloading.fleet.domain.CargoSpace;
 import com.example.shipmentloading.fleet.domain.RegistrationNumber;
 import com.example.shipmentloading.fleet.domain.Vehicle;
@@ -18,23 +19,19 @@ import java.util.UUID;
 public class VehicleController {
 
     private final VehicleService vehicleService;
+    private final VehicleWebMapper vehicleWebMapper;
 
     @PostMapping
     public ResponseEntity<VehicleResponse> register(@RequestBody RegisterVehicleRequest request) {
-        Vehicle vehicle = vehicleService.register(
-                new RegistrationNumber(request.registrationNumber()),
-                new CargoSpace(request.lengthCm(), request.widthCm(), request.heightCm(), request.maxPayloadKg()),
-                request.equipment(),
-                request.homeBranchId()
-        );
+        Vehicle vehicle = vehicleService.register(vehicleWebMapper.toCommand(request));
 
         URI location = URI.create("/api/v1/vehicles/" + vehicle.getId());
-        return ResponseEntity.created(location).body(VehicleResponse.from(vehicle));
+        return ResponseEntity.created(location).body(vehicleWebMapper.toResponse(vehicle));
     }
 
     @GetMapping("/{id}")
     public VehicleResponse getById(@PathVariable UUID id) {
-        return VehicleResponse.from(vehicleService.getById(id));
+        return vehicleWebMapper.toResponse(vehicleService.getById(id));
     }
 
     @GetMapping

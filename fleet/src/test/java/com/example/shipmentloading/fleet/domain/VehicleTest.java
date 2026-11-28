@@ -5,21 +5,15 @@ import org.junit.jupiter.api.Test;
 import java.util.HashSet;
 import java.util.Set;
 
+import static com.example.shipmentloading.fleet.fixtures.VehicleFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class VehicleTest {
 
-    private Vehicle newVehicle() {
-        return Vehicle.register(
-                new RegistrationNumber("WX12345"),
-                new CargoSpace(600, 240, 250, 3500),
-                Set.of(Equipment.TAIL_LIFT),
-                "WAW-1");
-    }
 
     @Test
     void newVehicleShouldBeAvailable() {
-        Vehicle vehicle = newVehicle();
+        Vehicle vehicle = aVehicle();
 
         assertEquals(VehicleStatus.AVAILABLE, vehicle.getStatus());
         assertTrue(vehicle.canAcceptShipments());
@@ -27,7 +21,7 @@ class VehicleTest {
 
     @Test
     void vehicleOnRouteShouldNotAcceptShipments() {
-        Vehicle vehicle = newVehicle();
+        Vehicle vehicle = aVehicle();
         vehicle.startLoading();
         vehicle.depart();
 
@@ -36,7 +30,7 @@ class VehicleTest {
 
     @Test
     void shouldNotDepartWithoutLoading() {
-        Vehicle vehicle = newVehicle();
+        Vehicle vehicle = aVehicle();
 
         assertThrows(IllegalStateException.class, vehicle::depart);
     }
@@ -44,11 +38,7 @@ class VehicleTest {
     @Test
     void equipmentShouldNotChangeWhenOriginalSetChanges() {
         Set<Equipment> equipment = new HashSet<>(Set.of(Equipment.ADR));
-        Vehicle vehicle = Vehicle.register(
-                new RegistrationNumber("WX12345"),
-                new CargoSpace(600, 240, 250, 3500),
-                equipment,
-                "WAW-1");
+        Vehicle vehicle = Vehicle.register(aRegistrationNumber(), aCargoSpace(), equipment, DEFAULT_BRANCH);
 
         equipment.add(Equipment.REFRIGERATOR);
 
@@ -57,9 +47,18 @@ class VehicleTest {
 
     @Test
     void equipmentShouldNotBeModifiableFromOutside() {
-        Vehicle vehicle = newVehicle();
+        Vehicle vehicle = aVehicle();
 
         assertThrows(UnsupportedOperationException.class,
                 () -> vehicle.getEquipment().add(Equipment.ADR));
+    }
+
+    @Test
+    void shouldHaveRequestedEquipment() {
+        Vehicle vehicle = aVehicleWithEquipment(Equipment.ADR, Equipment.REFRIGERATOR);
+
+        assertTrue(vehicle.hasEquipment(Equipment.ADR));
+        assertTrue(vehicle.hasEquipment(Equipment.REFRIGERATOR));
+        assertFalse(vehicle.hasEquipment(Equipment.TAIL_LIFT));
     }
 }
