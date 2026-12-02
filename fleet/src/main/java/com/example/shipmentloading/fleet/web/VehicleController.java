@@ -2,17 +2,13 @@ package com.example.shipmentloading.fleet.web;
 
 import com.example.shipmentloading.fleet.application.PageQuery;
 import com.example.shipmentloading.fleet.application.PageResult;
-import com.example.shipmentloading.fleet.application.RegisterVehicleCommand;
-import com.example.shipmentloading.fleet.domain.CargoSpace;
-import com.example.shipmentloading.fleet.domain.RegistrationNumber;
 import com.example.shipmentloading.fleet.domain.Vehicle;
-import com.example.shipmentloading.fleet.infrastructure.VehicleService;
+import com.example.shipmentloading.fleet.application.VehicleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
-import java.util.List;
 import java.util.UUID;
 
 @RestController

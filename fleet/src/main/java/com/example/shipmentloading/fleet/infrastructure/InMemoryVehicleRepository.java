@@ -2,6 +2,7 @@ package com.example.shipmentloading.fleet.infrastructure;
 
 import com.example.shipmentloading.fleet.application.PageQuery;
 import com.example.shipmentloading.fleet.application.PageResult;
+import com.example.shipmentloading.fleet.application.VehicleRepository;
 import com.example.shipmentloading.fleet.domain.RegistrationNumber;
 import com.example.shipmentloading.fleet.domain.Vehicle;
 

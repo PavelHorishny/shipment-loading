@@ -2,6 +2,8 @@ package com.example.shipmentloading.fleet.config;
 
 import com.example.shipmentloading.events.Topics;
 import com.example.shipmentloading.fleet.application.VehicleEventPublisher;
+import com.example.shipmentloading.fleet.application.VehicleRepository;
+import com.example.shipmentloading.fleet.application.VehicleService;
 import com.example.shipmentloading.fleet.infrastructure.*;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.springframework.context.annotation.Bean;

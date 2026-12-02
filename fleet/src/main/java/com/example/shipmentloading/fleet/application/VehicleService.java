@@ -1,15 +1,10 @@
-package com.example.shipmentloading.fleet.infrastructure;
+package com.example.shipmentloading.fleet.application;
 
-import com.example.shipmentloading.fleet.application.PageQuery;
-import com.example.shipmentloading.fleet.application.PageResult;
-import com.example.shipmentloading.fleet.application.RegisterVehicleCommand;
-import com.example.shipmentloading.fleet.application.VehicleEventPublisher;
 import com.example.shipmentloading.fleet.domain.Vehicle;
-import com.example.shipmentloading.fleet.web.exceptions.VehicleAlreadyExistsException;
-import com.example.shipmentloading.fleet.web.exceptions.VehicleNotFoundException;
+import com.example.shipmentloading.fleet.application.exceptions.VehicleAlreadyExistsException;
+import com.example.shipmentloading.fleet.application.exceptions.VehicleNotFoundException;
 import lombok.RequiredArgsConstructor;
 
-import java.util.List;
 import java.util.UUID;
 
 @RequiredArgsConstructor

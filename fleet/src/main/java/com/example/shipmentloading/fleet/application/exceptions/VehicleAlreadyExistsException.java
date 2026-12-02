@@ -1,4 +1,4 @@
-package com.example.shipmentloading.fleet.web.exceptions;
+package com.example.shipmentloading.fleet.application.exceptions;
 
 import com.example.shipmentloading.fleet.domain.RegistrationNumber;
 

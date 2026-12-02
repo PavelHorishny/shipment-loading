@@ -1,7 +1,7 @@
 package com.example.shipmentloading.fleet.web;
 
-import com.example.shipmentloading.fleet.web.exceptions.VehicleAlreadyExistsException;
-import com.example.shipmentloading.fleet.web.exceptions.VehicleNotFoundException;
+import com.example.shipmentloading.fleet.application.exceptions.VehicleAlreadyExistsException;
+import com.example.shipmentloading.fleet.application.exceptions.VehicleNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
