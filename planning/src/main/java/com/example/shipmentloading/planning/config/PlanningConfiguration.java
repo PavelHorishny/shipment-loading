@@ -53,7 +53,7 @@ public class PlanningConfiguration {
 
         DefaultErrorHandler errorHandler = new DefaultErrorHandler(recoverer, new FixedBackOff(1000L, 2L));
 
-        errorHandler.addRetryableExceptions(MalformedEventException.class);
+        errorHandler.addNotRetryableExceptions(MalformedEventException.class);
 
         return errorHandler;
     }
