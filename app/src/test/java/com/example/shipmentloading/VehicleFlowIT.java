@@ -62,7 +62,6 @@ class VehicleFlowIT {
     @MockitoSpyBean
     private KnownVehicleRepository knownVehicleRepository;
 
-    // ========== 1. Полный путь: REST → fleet → Kafka → planning ==========
 
     @Test
     void vehicleRegisteredViaRestShouldReachPlanning() throws Exception {
@@ -91,7 +90,6 @@ class VehicleFlowIT {
         });
     }
 
-    // ========== 2. Дубликат обрабатывается один раз ==========
 
     @Test
     void duplicateEventShouldBeProcessedOnce() throws Exception {
@@ -100,8 +98,8 @@ class VehicleFlowIT {
         VehicleRegisteredEvent marker = anEvent(UUID.randomUUID(), "IT20002");
 
         send(key, toJson(event));
-        send(key, toJson(event));   // тот же eventId — повторная доставка
-        send(key, toJson(marker));  // "маячок": когда он обработан, обработаны и два предыдущих
+        send(key, toJson(event));
+        send(key, toJson(marker));
 
         await().atMost(WAIT).until(() -> knownVehicleRepository.findById(marker.vehicleId()).isPresent());
 
@@ -109,7 +107,7 @@ class VehicleFlowIT {
                 .save(argThat(vehicle -> vehicle.vehicleId().equals(event.vehicleId())));
     }
 
-    // ========== 3. Битое сообщение → DLT, партиция не заблокирована ==========
+
 
     @Test
     void malformedMessageShouldGoToDltAndNotBlockPartition() throws Exception {
@@ -120,10 +118,8 @@ class VehicleFlowIT {
         send(key, poison);
         send(key, toJson(next));
 
-        // следующее сообщение в той же партиции обработано — очередь не встала
         await().atMost(WAIT).until(() -> knownVehicleRepository.findById(next.vehicleId()).isPresent());
 
-        // а битое лежит в DLT, с причиной в заголовке
         await().atMost(WAIT).untilAsserted(() -> {
             ConsumerRecord<String, String> dead = readDlt().stream()
                     .filter(record -> poison.equals(record.value()))
@@ -134,7 +130,6 @@ class VehicleFlowIT {
         });
     }
 
-    // ========== 4. Неизвестный тип пропускается и в DLT не попадает ==========
 
     @Test
     void unknownEventTypeShouldBeIgnored() throws Exception {
@@ -152,7 +147,6 @@ class VehicleFlowIT {
         assertTrue(readDlt().stream().noneMatch(record -> unknown.equals(record.value())));
     }
 
-    // ==================== помощники ====================
 
     private VehicleRegisteredEvent anEvent(UUID vehicleId, String registrationNumber) {
         return new VehicleRegisteredEvent(
@@ -176,7 +170,6 @@ class VehicleFlowIT {
         kafkaTemplate.send(Topics.FLEET_VEHICLE_EVENTS, key, value).get(5, TimeUnit.SECONDS);
     }
 
-    // Читает всё, что сейчас лежит в DLT
     private List<ConsumerRecord<String, String>> readDlt() {
         Map<String, Object> props = Map.of(
                 ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, kafka.getBootstrapServers(),
