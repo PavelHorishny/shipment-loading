@@ -6,10 +6,12 @@ import com.example.shipmentloading.planning.application.VehicleRegisteredHandler
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.kafka.support.Acknowledgment;
 import tools.jackson.databind.json.JsonMapper;
 
 import static com.example.shipmentloading.planning.fixtures.PlanningFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 class VehicleEventListenerTest {
 
@@ -17,6 +19,7 @@ class VehicleEventListenerTest {
 
     private InMemoryKnownVehicleRepository repository;
     private VehicleEventListener listener;
+    private Acknowledgment ack;
 
     @BeforeEach
     void setUp() {
@@ -24,6 +27,7 @@ class VehicleEventListenerTest {
         VehicleRegisteredHandler handler =
                 new VehicleRegisteredHandler(repository, new InMemoryProcessedEventStore());
         listener = new VehicleEventListener(jsonMapper, handler);
+        ack = mock(Acknowledgment.class);
     }
 
     @Test
@@ -31,14 +35,16 @@ class VehicleEventListenerTest {
         VehicleRegisteredEvent event = aVehicleRegisteredEvent();
         String json = jsonMapper.writeValueAsString(event);
 
-        listener.onVehicleEvent(record(json));
+        listener.onVehicleEvent(record(json),ack);
 
         assertTrue(repository.findById(event.vehicleId()).isPresent());
+        verify(ack).acknowledge();
     }
 
     @Test
     void shouldThrowMalformedEventExceptionForBrokenJson() {
-        assertThrows(MalformedEventException.class, () -> listener.onVehicleEvent(record("{ not json")));
+        assertThrows(MalformedEventException.class, () -> listener.onVehicleEvent(record("{ not json"),ack));
+        verify(ack,never()).acknowledge();
     }
 
     @Test
@@ -47,9 +53,10 @@ class VehicleEventListenerTest {
                 {"eventId":"8f4e1a2b-0000-0000-0000-000000000001","eventType":"VehicleSentToService","version":1}
                 """;
 
-        listener.onVehicleEvent(record(json));
+        listener.onVehicleEvent(record(json),ack);
 
         assertEquals(0, repository.count());
+        verify(ack).acknowledge();
     }
 
     @Test
@@ -58,7 +65,20 @@ class VehicleEventListenerTest {
                 {"eventId":"8f4e1a2b-0000-0000-0000-000000000001","version":1}
                 """;
 
-        assertThrows(MalformedEventException.class, () -> listener.onVehicleEvent(record(json)));
+        assertThrows(MalformedEventException.class, () -> listener.onVehicleEvent(record(json),ack));
+        verify(ack,never()).acknowledge();
+    }
+
+    @Test
+    void duplicateShouldAlsoBeAcknowledged() {
+        VehicleRegisteredEvent event = aVehicleRegisteredEvent();
+        String json = jsonMapper.writeValueAsString(event);
+
+        listener.onVehicleEvent(record(json), ack);
+        listener.onVehicleEvent(record(json), ack);        // тот же eventId
+
+        assertEquals(1, repository.count());
+        verify(ack, times(2)).acknowledge();               // оба раза подтвердили
     }
 
     private ConsumerRecord<String, String> record(String value) {

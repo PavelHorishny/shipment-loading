@@ -10,6 +10,7 @@ import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
+import org.springframework.kafka.support.Acknowledgment;
 
 @Slf4j
 @Component
@@ -20,20 +21,27 @@ public class VehicleEventListener {
     private final VehicleRegisteredHandler vehicleRegisteredHandler;
 
     @KafkaListener(topics = Topics.FLEET_VEHICLE_EVENTS,groupId = "planning")
-    public void onVehicleEvent(ConsumerRecord<String,String> record){
+    public void onVehicleEvent(ConsumerRecord<String,String> record, Acknowledgment ack){
         log.info("[planning] Received partition={} offset={} key={}",
                 record.partition(), record.offset(), record.key());
 
-        String eventType = readEVentType(record.value());
+        String eventType = readEventType(record.value());
         if(!VehicleRegisteredEvent.TYPE.equals(eventType)){
             log.info("[planning] Ignoring event of type {}", eventType);
+            commit(record,ack);
             return;
         }
         VehicleRegisteredEvent event = parse(record.value(), VehicleRegisteredEvent.class);
         vehicleRegisteredHandler.handle(event);
+        //commit(record,ack);
     }
 
-    private String readEVentType(String json){
+    private void commit(ConsumerRecord<String,String> record, Acknowledgment ack){
+        ack.acknowledge();
+        log.info("[planning] Committed partition={} offset={}", record.partition(), record.offset());
+
+    }
+    private String readEventType(String json){
         String eventType = parse(json, EventHeader.class).eventType();
         if(eventType == null || eventType.isBlank()){
             throw new MalformedEventException("Event has no eventType", null);

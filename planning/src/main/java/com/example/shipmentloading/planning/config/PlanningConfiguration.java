@@ -54,6 +54,7 @@ public class PlanningConfiguration {
         DefaultErrorHandler errorHandler = new DefaultErrorHandler(recoverer, new FixedBackOff(1000L, 2L));
 
         errorHandler.addNotRetryableExceptions(MalformedEventException.class);
+        errorHandler.setCommitRecovered(true);
 
         return errorHandler;
     }
