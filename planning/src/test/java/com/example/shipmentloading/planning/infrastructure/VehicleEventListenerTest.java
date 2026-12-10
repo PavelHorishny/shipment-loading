@@ -81,6 +81,15 @@ class VehicleEventListenerTest {
         verify(ack, times(2)).acknowledge();               // оба раза подтвердили
     }
 
+    @Test
+    void shouldRejectUnsupportedEventVersion() {
+        VehicleRegisteredEvent event = aVehicleRegisteredEvent();
+        String json = jsonMapper.writeValueAsString(event).replace("\"version\":1", "\"version\":2");
+
+        assertThrows(UnsupportedEventVersionException.class, () -> listener.onVehicleEvent(record(json), ack));
+        verify(ack, never()).acknowledge();
+    }
+
     private ConsumerRecord<String, String> record(String value) {
         return new ConsumerRecord<>(Topics.FLEET_VEHICLE_EVENTS, 0, 0L, "some-key", value);
     }

@@ -32,8 +32,11 @@ public class VehicleEventListener {
             return;
         }
         VehicleRegisteredEvent event = parse(record.value(), VehicleRegisteredEvent.class);
+        if(event.version() > VehicleRegisteredEvent.CURRENT_VERSION) {
+            throw new UnsupportedEventVersionException(event.eventType(),event.version());
+        }
         vehicleRegisteredHandler.handle(event);
-        //commit(record,ack);
+        commit(record,ack);
     }
 
     private void commit(ConsumerRecord<String,String> record, Acknowledgment ack){
@@ -44,7 +47,7 @@ public class VehicleEventListener {
     private String readEventType(String json){
         String eventType = parse(json, EventHeader.class).eventType();
         if(eventType == null || eventType.isBlank()){
-            throw new MalformedEventException("Event has no eventType", null);
+            throw new MalformedEventException("Event has no eventType");
         }
         return eventType;
     }

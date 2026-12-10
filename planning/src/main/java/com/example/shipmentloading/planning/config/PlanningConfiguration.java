@@ -6,7 +6,7 @@ import com.example.shipmentloading.planning.application.ProcessedEventStore;
 import com.example.shipmentloading.planning.application.VehicleRegisteredHandler;
 import com.example.shipmentloading.planning.infrastructure.InMemoryKnownVehicleRepository;
 import com.example.shipmentloading.planning.infrastructure.InMemoryProcessedEventStore;
-import com.example.shipmentloading.planning.infrastructure.MalformedEventException;
+import com.example.shipmentloading.planning.infrastructure.NonRetryableEventException;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.common.TopicPartition;
 import org.springframework.context.annotation.Bean;
@@ -53,7 +53,7 @@ public class PlanningConfiguration {
 
         DefaultErrorHandler errorHandler = new DefaultErrorHandler(recoverer, new FixedBackOff(1000L, 2L));
 
-        errorHandler.addNotRetryableExceptions(MalformedEventException.class);
+        errorHandler.addNotRetryableExceptions(NonRetryableEventException.class);
         errorHandler.setCommitRecovered(true);
 
         return errorHandler;
