@@ -133,4 +133,6 @@ class VehicleEventListenerTest {
         assertTrue(exception.getMessage().contains("homeBranchId is missing"));
         assertTrue(exception.getMessage().contains("maxPayloadKg must be positive"));
     }
+
+
 }

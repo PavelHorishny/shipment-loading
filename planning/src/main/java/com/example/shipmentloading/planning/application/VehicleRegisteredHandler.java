@@ -14,15 +14,9 @@ public class VehicleRegisteredHandler {
     private final ProcessedEventStore processedEventStore;
 
     public void handle(VehicleRegisteredEvent event){
-/*        if(processedEventStore.isProcessed(event.eventId())){
-            log.info("[planning] Duplicate event {} skipping", event.eventId());
-            return;
-        }*/
 
-        try {
-            processedEventStore.tryMarkAsProcessed(event.eventId());    // INSERT
-        } catch (DuplicateKeyException e) {
-            log.info("Duplicate event {} skipping", event.eventId());
+        if (!processedEventStore.tryMarkAsProcessed(event.eventId())){
+            log.info("[planning] Duplicate event {} skipping", event.eventId());
             return;
         }
 
