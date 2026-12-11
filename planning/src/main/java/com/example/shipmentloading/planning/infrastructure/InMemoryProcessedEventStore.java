@@ -16,7 +16,17 @@ public class InMemoryProcessedEventStore implements ProcessedEventStore {
     }
 
     @Override
-    public void markAsProcessed(UUID eventId) {
-        processedIds.add(eventId);
+    public boolean tryMarkAsProcessed(UUID eventId) {
+        return processedIds.add(eventId);
     }
+
+    @Override
+    public void unmark(UUID eventId) {
+        processedIds.remove(eventId);
+    }
+
+//    @Override
+//    public void markAsProcessed(UUID eventId) {
+//        processedIds.add(eventId);
+//    }
 }
