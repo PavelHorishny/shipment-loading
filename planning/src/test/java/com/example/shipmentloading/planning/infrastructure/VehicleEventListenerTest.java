@@ -121,8 +121,8 @@ class VehicleEventListenerTest {
                 Instant.now(),
                 UUID.randomUUID(),
                 "WX12345",
-                "  ",        // пустой филиал
-                0,           // нулевая грузоподъёмность
+                "  ",
+                0,
                 36_000_000L,
                 List.of());
         String json = jsonMapper.writeValueAsString(event);
