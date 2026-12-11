@@ -12,6 +12,9 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 import org.springframework.kafka.support.Acknowledgment;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -35,6 +38,7 @@ public class VehicleEventListener {
         if(event.version() > VehicleRegisteredEvent.CURRENT_VERSION) {
             throw new UnsupportedEventVersionException(event.eventType(),event.version());
         }
+        validate(event);
         vehicleRegisteredHandler.handle(event);
         commit(record,ack);
     }
@@ -57,5 +61,36 @@ public class VehicleEventListener {
         } catch (JacksonException e) {
             throw new MalformedEventException("Cannot parse " + type.getSimpleName(), e);
         }
+    }
+
+        private void validate(VehicleRegisteredEvent event) {
+                List<String> problems = new ArrayList<>();
+
+                       if (event.eventId() == null) {
+                        problems.add("eventId is missing");
+                   }
+                if (event.vehicleId() == null) {
+                        problems.add("vehicleId is missing");
+                    }
+                if (isBlank(event.registrationNumber())) {
+                        problems.add("registrationNumber is missing");
+                    }
+                if (isBlank(event.homeBranchId())) {
+                        problems.add("homeBranchId is missing");
+                    }
+                if (event.maxPayloadKg() <= 0) {
+                        problems.add("maxPayloadKg must be positive");
+                    }
+                if (event.volumeCm3() <= 0) {
+                        problems.add("volumeCm3 must be positive");
+                    }
+
+                        if (!problems.isEmpty()) {
+                        throw new InvalidEventDataException(event.eventType(), problems);
+                    }
+           }
+
+    private boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 }
