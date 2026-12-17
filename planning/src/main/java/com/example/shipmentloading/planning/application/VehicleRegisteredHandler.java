@@ -4,7 +4,6 @@ import com.example.shipmentloading.events.VehicleRegisteredEvent;
 import com.example.shipmentloading.planning.domain.KnownVehicle;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DuplicateKeyException;
 
 @Slf4j
 @RequiredArgsConstructor
