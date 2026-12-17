@@ -11,4 +11,5 @@ spring:
       auto-offset-reset: earliest
       enable-auto-commit: false
     listener:
-      ack-mode: record
+      # ack-mode: record
+      ack-mode: manual_immediate

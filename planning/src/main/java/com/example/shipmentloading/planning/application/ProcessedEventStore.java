@@ -6,5 +6,9 @@ public interface ProcessedEventStore {
 
     boolean isProcessed(UUID eventId);
 
-    void markAsProcessed(UUID eventId);
+    //void markAsProcessed(UUID eventId);
+
+    boolean tryMarkAsProcessed(UUID eventId);
+
+    void unmark(UUID eventId);
 }

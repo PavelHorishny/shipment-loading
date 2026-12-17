@@ -12,6 +12,8 @@ import java.util.UUID;
 
 import static com.example.shipmentloading.planning.fixtures.PlanningFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 class VehicleRegisteredHandlerTest {
 
@@ -73,7 +75,18 @@ class VehicleRegisteredHandlerTest {
 
         assertThrows(IllegalStateException.class, () -> failingHandler.handle(event));
 
-        // событие НЕ отмечено → повторная доставка обработает его заново
         assertFalse(processedEventStore.isProcessed(event.eventId()));
+    }
+
+    @Test
+    void duplicateShouldNotCallSaveAgain() {
+        KnownVehicleRepository spyRepository = spy(new InMemoryKnownVehicleRepository());
+        VehicleRegisteredHandler handlerWithSpy = new VehicleRegisteredHandler(spyRepository, processedEventStore);
+        VehicleRegisteredEvent event = aVehicleRegisteredEvent();
+
+        handlerWithSpy.handle(event);
+        handlerWithSpy.handle(event);   // дубликат
+
+        verify(spyRepository, times(1)).save(any());
     }
 }
