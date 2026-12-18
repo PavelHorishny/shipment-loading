@@ -1,3 +1,4 @@
+--liquibase formatted sql
 CREATE SCHEMA IF NOT EXISTS planning;
 
 CREATE TABLE planning.known_vehicles (
@@ -5,7 +6,7 @@ CREATE TABLE planning.known_vehicles (
     registration_number VARCHAR(20) NOT NULL,
     home_branch_id VARCHAR(25) NOT NULL,
     max_payload_kg INTEGER NOT NULL ,
-    volume_cm3 BIGINT NOT NULL ,
+    volume_cm3 BIGINT NOT NULL
 );
 
 CREATE TABLE planning.known_vehicle_equipment (
