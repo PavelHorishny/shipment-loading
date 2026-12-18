@@ -1,0 +1,9 @@
+spring:
+  kafka:
+    bootstrap-servers: localhost:9093
+    security:
+      protocol: SSL
+    ssl:
+      trust-store-location: file:${CERTS_DIR:../certs}/client/truststore.p12
+      trust-store-password: ${KAFKA_TRUSTSTORE_PASSWORD:changeit}
+      trust-store-type: PKCS12
