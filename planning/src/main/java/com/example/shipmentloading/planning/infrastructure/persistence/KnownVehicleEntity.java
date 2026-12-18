@@ -10,7 +10,7 @@ import java.util.Set;
 import java.util.UUID;
 
 @Entity
-@Table(name = "known_vehicle", schema = "planning")
+@Table(name = "known_vehicles", schema = "planning")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -34,7 +34,7 @@ public class KnownVehicleEntity {
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(
-            name = "known_vehicle_equioment",
+            name = "known_vehicle_equipment",
             schema = "planning",
             joinColumns = @JoinColumn(name = "vehicle_id"))
     @Column(name = "equipment", nullable = false, length = 50)
