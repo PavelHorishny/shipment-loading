@@ -5,6 +5,8 @@ import com.example.shipmentloading.fleet.application.VehicleEventPublisher;
 import com.example.shipmentloading.fleet.application.VehicleRepository;
 import com.example.shipmentloading.fleet.application.VehicleService;
 import com.example.shipmentloading.fleet.infrastructure.*;
+import com.example.shipmentloading.fleet.infrastructure.persistence.JpaVehicleRepository;
+import com.example.shipmentloading.fleet.infrastructure.persistence.SpringDataVehicleRepository;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,8 +18,8 @@ import tools.jackson.databind.json.JsonMapper;
 public class FleetConfiguration {
 
     @Bean
-    public VehicleRepository vehicleRepository() {
-        return new InMemoryVehicleRepository();
+    public VehicleRepository vehicleRepository(SpringDataVehicleRepository springDataRepository) {
+        return new JpaVehicleRepository(springDataRepository);
     }
 
     @Bean

@@ -14,7 +14,7 @@ public class JdbcProcessedEventStore implements ProcessedEventStore {
     @Override
     public boolean isProcessed(UUID eventId) {
         Boolean exists = jdbcTemplate.queryForObject(
-                "SELECT EXISTS (SELECT 1 FROM planning.processed_messages WHERE event_id = ?",
+                "SELECT EXISTS (SELECT 1 FROM planning.processed_messages WHERE event_id = ?)",
                 Boolean.class,
                 eventId);
         return Boolean.TRUE.equals(exists);

@@ -2,6 +2,7 @@ package com.example.shipmentloading.planning.application;
 
 import com.example.shipmentloading.events.VehicleRegisteredEvent;
 import com.example.shipmentloading.planning.domain.KnownVehicle;
+import com.example.shipmentloading.planning.infrastructure.InMemoryKnownVehicleRepository;
 import com.example.shipmentloading.planning.infrastructure.InMemoryProcessedEventStore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,13 +17,13 @@ import static org.mockito.Mockito.*;
 
 class VehicleRegisteredHandlerTest {
 
-
+    private InMemoryKnownVehicleRepository repository;
     private InMemoryProcessedEventStore processedEventStore;
     private VehicleRegisteredHandler handler;
 
     @BeforeEach
     void setUp() {
-
+        repository = new InMemoryKnownVehicleRepository();
         processedEventStore = new InMemoryProcessedEventStore();
         handler = new VehicleRegisteredHandler(repository, processedEventStore);
     }

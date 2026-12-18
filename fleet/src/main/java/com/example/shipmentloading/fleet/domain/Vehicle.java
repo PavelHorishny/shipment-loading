@@ -38,6 +38,13 @@ public class Vehicle {
         return new Vehicle(UUID.randomUUID(), registrationNumber, cargoSpace, equipment, homeBranchId);
     }
 
+    public static Vehicle restore(UUID id, RegistrationNumber registrationNumber, CargoSpace cargoSpace,
+                                  Set<Equipment> equipment, String homeBranchId, VehicleStatus status) {
+        Vehicle vehicle = new Vehicle(id, registrationNumber, cargoSpace, equipment, homeBranchId);
+        vehicle.status = Objects.requireNonNull(status, "status must not be null");
+        return vehicle;
+    }
+
 
     public void startLoading() {
         moveTo(VehicleStatus.LOADING);
