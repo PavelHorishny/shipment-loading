@@ -2,9 +2,11 @@ package com.example.shipmentloading.planning.infrastructure;
 
 import com.example.shipmentloading.events.Topics;
 import com.example.shipmentloading.events.VehicleRegisteredEvent;
+import com.example.shipmentloading.planning.application.KnownVehicleRepository;
 import com.example.shipmentloading.planning.application.VehicleRegisteredHandler;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.kafka.support.Acknowledgment;
 import tools.jackson.databind.json.JsonMapper;
@@ -12,6 +14,8 @@ import tools.jackson.databind.json.JsonMapper;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static com.example.shipmentloading.planning.fixtures.PlanningFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -83,6 +87,48 @@ class VehicleEventListenerTest {
 
         assertEquals(1, repository.count());
         verify(ack, times(2)).acknowledge();               // оба раза подтвердили
+    }
+
+    @RepeatedTest(100)
+    void sameEventDeliveredConcurrentlyShouldBeProcessedOnce() throws Exception {
+        // свой набор: репозиторий-шпион, чтобы посчитать вызовы save
+        KnownVehicleRepository spyRepository = spy(new InMemoryKnownVehicleRepository());
+        VehicleRegisteredHandler handler =
+                new VehicleRegisteredHandler(spyRepository, new InMemoryProcessedEventStore());
+        VehicleEventListener concurrentListener = new VehicleEventListener(jsonMapper, handler);
+
+        String json = jsonMapper.writeValueAsString(aVehicleRegisteredEvent());
+
+        // потокобезопасный счётчик подтверждений
+        AtomicInteger ackCount = new AtomicInteger();
+        Acknowledgment countingAck = ackCount::incrementAndGet;
+
+        CountDownLatch ready = new CountDownLatch(2);   // "оба потока на старте"
+        CountDownLatch start = new CountDownLatch(1);   // "СТАРТ!"
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+
+        try {
+            Callable<Void> delivery = () -> {
+                ready.countDown();      // я на старте
+                start.await();          // жду общий сигнал
+                concurrentListener.onVehicleEvent(record(json), countingAck);
+                return null;
+            };
+
+            Future<Void> first = executor.submit(delivery);
+            Future<Void> second = executor.submit(delivery);
+
+            ready.await();              // ждём, пока оба потока встанут на старт
+            start.countDown();          // отпускаем обоих одновременно
+
+            first.get(5, TimeUnit.SECONDS);    // ждём завершения; если поток упал — тест упадёт
+            second.get(5, TimeUnit.SECONDS);
+        } finally {
+            executor.shutdownNow();
+        }
+
+        verify(spyRepository, times(1)).save(any());   // сохранили ровно один раз
+        assertEquals(2, ackCount.get());               // но подтвердили обе доставки
     }
 
     @Test
