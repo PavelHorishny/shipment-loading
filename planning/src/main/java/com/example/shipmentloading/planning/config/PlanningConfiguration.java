@@ -4,13 +4,15 @@ import com.example.shipmentloading.events.Topics;
 import com.example.shipmentloading.planning.application.KnownVehicleRepository;
 import com.example.shipmentloading.planning.application.ProcessedEventStore;
 import com.example.shipmentloading.planning.application.VehicleRegisteredHandler;
-import com.example.shipmentloading.planning.infrastructure.InMemoryKnownVehicleRepository;
-import com.example.shipmentloading.planning.infrastructure.InMemoryProcessedEventStore;
 import com.example.shipmentloading.planning.infrastructure.NonRetryableEventException;
+import com.example.shipmentloading.planning.infrastructure.persistence.JdbcProcessedEventStore;
+import com.example.shipmentloading.planning.infrastructure.persistence.JpaKnownVehicleRepository;
+import com.example.shipmentloading.planning.infrastructure.persistence.SpringDataKnownVehicleRepository;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.common.TopicPartition;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.kafka.config.TopicBuilder;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
@@ -21,13 +23,13 @@ import org.springframework.util.backoff.FixedBackOff;
 public class PlanningConfiguration {
 
     @Bean
-    public KnownVehicleRepository knownVehicleRepository() {
-        return new InMemoryKnownVehicleRepository();
+    public KnownVehicleRepository knownVehicleRepository(SpringDataKnownVehicleRepository springDataRepository) {
+        return new JpaKnownVehicleRepository(springDataRepository);
     }
 
     @Bean
-    public ProcessedEventStore processedEventStore() {
-        return new InMemoryProcessedEventStore();
+    public ProcessedEventStore processedEventStore(JdbcTemplate jdbcTemplate) {
+        return new JdbcProcessedEventStore(jdbcTemplate);
     }
 
     @Bean

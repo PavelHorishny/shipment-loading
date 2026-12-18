@@ -4,6 +4,7 @@ import com.example.shipmentloading.events.VehicleRegisteredEvent;
 import com.example.shipmentloading.planning.domain.KnownVehicle;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -12,6 +13,7 @@ public class VehicleRegisteredHandler {
     private final KnownVehicleRepository knownVehicleRepository;
     private final ProcessedEventStore processedEventStore;
 
+    @Transactional
     public void handle(VehicleRegisteredEvent event){
 
         if (!processedEventStore.tryMarkAsProcessed(event.eventId())){
@@ -19,7 +21,7 @@ public class VehicleRegisteredHandler {
             return;
         }
 
-        try {
+
             KnownVehicle vehicle = new KnownVehicle(
                     event.vehicleId(),
                     event.registrationNumber(),
@@ -30,9 +32,5 @@ public class VehicleRegisteredHandler {
             knownVehicleRepository.save(vehicle);
             log.info("[planning] Known vehicle {} ({}) stored, branch {}",
                     vehicle.registrationNumber(), vehicle.vehicleId(), vehicle.homeBranchId());
-        } catch (RuntimeException exception) {
-            processedEventStore.unmark(event.eventId());
-            throw exception;
-        }
     }
 }
