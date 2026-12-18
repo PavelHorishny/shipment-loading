@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 import static com.example.shipmentloading.fleet.fixtures.VehicleFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -60,5 +61,16 @@ class VehicleTest {
         assertTrue(vehicle.hasEquipment(Equipment.ADR));
         assertTrue(vehicle.hasEquipment(Equipment.REFRIGERATOR));
         assertFalse(vehicle.hasEquipment(Equipment.TAIL_LIFT));
+    }
+
+    @Test
+    void restoreShouldKeepIdAndStatus() {
+        UUID id = UUID.randomUUID();
+
+        Vehicle vehicle = Vehicle.restore(id, new RegistrationNumber("WA1234"),
+                new CargoSpace(600, 240, 250, 3500), Set.of(Equipment.ADR), "WAW-01", VehicleStatus.ON_ROUTE);
+
+        assertEquals(id, vehicle.getId());
+        assertEquals(VehicleStatus.ON_ROUTE, vehicle.getStatus());
     }
 }
