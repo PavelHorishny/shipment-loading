@@ -54,7 +54,7 @@ class VehicleEventListenerTest {
         assertThrows(MalformedEventException.class, () -> listener.onVehicleEvent(record("{ not json"),ack));
         verify(ack,never()).acknowledge();
     }
-
+//TODO remove long strings replace with fixture
     @Test
     void shouldIgnoreUnknownEventType() {
         String json = """
