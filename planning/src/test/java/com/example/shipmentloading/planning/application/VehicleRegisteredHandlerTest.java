@@ -7,8 +7,6 @@ import com.example.shipmentloading.planning.infrastructure.InMemoryProcessedEven
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.Optional;
-import java.util.UUID;
 
 import static com.example.shipmentloading.planning.fixtures.PlanningFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -60,7 +58,7 @@ class VehicleRegisteredHandlerTest {
         VehicleRegisteredEvent event = aVehicleRegisteredEvent();
 
         handlerWithSpy.handle(event);
-        handlerWithSpy.handle(event);   // дубликат
+        handlerWithSpy.handle(event);
 
         verify(spyRepository, times(1)).save(any());
     }
