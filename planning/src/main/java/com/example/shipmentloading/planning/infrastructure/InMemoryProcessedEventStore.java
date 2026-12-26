@@ -1,5 +1,6 @@
 package com.example.shipmentloading.planning.infrastructure;
 
+import com.example.shipmentloading.planning.application.EventAlreadyProcessedException;
 import com.example.shipmentloading.planning.application.ProcessedEventStore;
 import org.springframework.dao.DuplicateKeyException;
 
@@ -19,7 +20,7 @@ public class InMemoryProcessedEventStore implements ProcessedEventStore {
     @Override
     public void markAsProcessed(UUID eventId) {
         if (!processedIds.add(eventId)) {
-            throw new DuplicateKeyException("Event already processed: " + eventId);
+            throw new EventAlreadyProcessedException(eventId);
         }
     }
 

@@ -4,7 +4,6 @@ import com.example.shipmentloading.events.VehicleRegisteredEvent;
 import com.example.shipmentloading.planning.domain.KnownVehicle;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.transaction.support.TransactionOperations;
 
 @Slf4j
@@ -24,7 +23,7 @@ public class VehicleRegisteredHandler {
 
     try {
       transaction.executeWithoutResult(status -> store(event));
-    } catch (DuplicateKeyException e) {
+    } catch (EventAlreadyProcessedException e) {
       log.info("[planning] Duplicate event {} detected by database, skipping", event.eventId());
     }
   }

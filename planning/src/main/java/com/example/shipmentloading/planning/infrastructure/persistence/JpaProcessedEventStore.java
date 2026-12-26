@@ -1,8 +1,10 @@
 package com.example.shipmentloading.planning.infrastructure.persistence;
 
+import com.example.shipmentloading.planning.application.EventAlreadyProcessedException;
 import com.example.shipmentloading.planning.application.ProcessedEventStore;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 
 @RequiredArgsConstructor
 public class JpaProcessedEventStore implements ProcessedEventStore {
@@ -16,6 +18,10 @@ public class JpaProcessedEventStore implements ProcessedEventStore {
 
   @Override
   public void markAsProcessed(UUID eventId) {
-    repository.save(new ProcessedMessageEntity(eventId));
+    try{
+    repository.saveAndFlush(new ProcessedMessageEntity(eventId));
+    }catch (DataIntegrityViolationException e){
+      throw new EventAlreadyProcessedException(eventId,e);
+    }
   }
 }
