@@ -2,6 +2,7 @@ package com.example.shipmentloading.shipment.domain;
 
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -19,7 +20,7 @@ public class Shipment {
 
 
     private Shipment(UUID id, String sourceOrderId, Dimensions dimensions, Weight weight) {
-        if (sourceOrderId == null || sourceOrderId.isBlank()) {
+        if (StringUtils.isBlank(sourceOrderId)) {
             throw new IllegalArgumentException("Source order id must not be empty");
         }
         this.id = Objects.requireNonNull(id, "id must not be null");

@@ -2,6 +2,7 @@ package com.example.shipmentloading.fleet.domain;
 
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.EnumSet;
 import java.util.Objects;
@@ -22,7 +23,7 @@ public class Vehicle {
 
     private Vehicle(UUID id, RegistrationNumber registrationNumber, CargoSpace cargoSpace,
                     Set<Equipment> equipment, String homeBranchId) {
-        if (homeBranchId == null || homeBranchId.isBlank()) {
+        if (StringUtils.isBlank(homeBranchId)) {
             throw new IllegalArgumentException("Home branch must not be empty");
         }
         this.id = Objects.requireNonNull(id, "id must not be null");
