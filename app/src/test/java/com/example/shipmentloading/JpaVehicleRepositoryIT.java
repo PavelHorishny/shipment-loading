@@ -5,8 +5,10 @@ import com.example.shipmentloading.fleet.application.PageResult;
 import com.example.shipmentloading.fleet.domain.*;
 import com.example.shipmentloading.fleet.infrastructure.persistence.JpaVehicleRepository;
 import com.example.shipmentloading.fleet.infrastructure.persistence.SpringDataVehicleRepository;
+import com.example.shipmentloading.fleet.infrastructure.persistence.VehiclePersistenceMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mapstruct.factory.Mappers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
@@ -30,7 +32,7 @@ class JpaVehicleRepositoryIT {
 
     @BeforeEach
     void setUp() {
-        repository = new JpaVehicleRepository(springDataRepository);
+    repository = new JpaVehicleRepository(springDataRepository, Mappers.getMapper(VehiclePersistenceMapper.class));
     }
 
     @Test
