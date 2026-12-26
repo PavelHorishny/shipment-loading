@@ -32,7 +32,7 @@ public class KnownVehicleEntity {
     @Column(name = "volume_cm3", nullable = false)
     private long volumeCm3;
 
-    @ElementCollection(fetch = FetchType.EAGER)
+    @ElementCollection
     @CollectionTable(
             name = "known_vehicle_equipment",
             schema = "planning",

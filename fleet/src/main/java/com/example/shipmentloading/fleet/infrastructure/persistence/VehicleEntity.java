@@ -44,7 +44,7 @@ public class VehicleEntity {
     @Column(name = "status", nullable = false, length = 20)
     private VehicleStatus status;
 
-    @ElementCollection(fetch = FetchType.EAGER)
+    @ElementCollection
     @CollectionTable(
             name = "vehicle_equipment",
             schema = "fleet",

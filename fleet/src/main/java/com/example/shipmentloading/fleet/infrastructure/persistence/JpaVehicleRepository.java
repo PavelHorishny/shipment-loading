@@ -28,25 +28,25 @@ public class JpaVehicleRepository implements VehicleRepository {
 
     @Override
     public Optional<Vehicle> findById(UUID id) {
-        return springDataRepository.findById(id).map(this::toDomain);
+        return springDataRepository.findWithEquipmentById(id).map(this::toDomain);
     }
 
     @Override
     public Optional<Vehicle> findByRegistrationNumber(RegistrationNumber registrationNumber) {
-        return springDataRepository.findByRegistrationNumber(registrationNumber.value())
+        return springDataRepository.findWithEquipmentByRegistrationNumber(registrationNumber.value())
                 .map(this::toDomain);
     }
 
     @Override
     public PageResult<Vehicle> findAll(PageQuery query) {
         PageRequest pageRequest = PageRequest.of(query.page(), query.size(), Sort.by("registrationNumber"));
-        Page<VehicleEntity> page = springDataRepository.findAll(pageRequest);
+        Page<UUID> idsPage = springDataRepository.findPageOfIds(pageRequest);
 
-        List<Vehicle> items = page.getContent().stream()
+        List<Vehicle> items = springDataRepository.findAllWithEquipmentByIdIn(idsPage.getContent()).stream()
                 .map(this::toDomain)
                 .toList();
 
-        return new PageResult<>(items, query.page(), query.size(), page.getTotalElements());
+        return new PageResult<>(items, query.page(), query.size(), idsPage.getTotalElements());
     }
 
     //TODO switch to mapstruct
