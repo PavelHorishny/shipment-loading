@@ -5,14 +5,14 @@ import com.example.shipmentloading.planning.application.KnownVehicleRepository;
 import com.example.shipmentloading.planning.application.ProcessedEventStore;
 import com.example.shipmentloading.planning.application.VehicleRegisteredHandler;
 import com.example.shipmentloading.planning.infrastructure.NonRetryableEventException;
-import com.example.shipmentloading.planning.infrastructure.persistence.JdbcProcessedEventStore;
 import com.example.shipmentloading.planning.infrastructure.persistence.JpaKnownVehicleRepository;
+import com.example.shipmentloading.planning.infrastructure.persistence.JpaProcessedEventStore;
 import com.example.shipmentloading.planning.infrastructure.persistence.SpringDataKnownVehicleRepository;
+import com.example.shipmentloading.planning.infrastructure.persistence.SpringDataProcessedMessageRepository;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.common.TopicPartition;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.kafka.config.TopicBuilder;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
@@ -28,14 +28,14 @@ public class PlanningConfiguration {
     }
 
     @Bean
-    public ProcessedEventStore processedEventStore(JdbcTemplate jdbcTemplate) {
-        return new JdbcProcessedEventStore(jdbcTemplate);
+    public ProcessedEventStore processedEventStore(SpringDataProcessedMessageRepository repository) {
+        return new JpaProcessedEventStore(repository);
     }
 
     @Bean
     public VehicleRegisteredHandler vehicleRegisteredHandler (KnownVehicleRepository knownVehicleRepository,
                                                              ProcessedEventStore processedEventStore) {
-        return new VehicleRegisteredHandler(knownVehicleRepository, processedEventStore);
+        return new VehicleRegisteredHandler(knownVehicleRepository, processedEventStore, transactionOperations);
     }
 
     @Bean
