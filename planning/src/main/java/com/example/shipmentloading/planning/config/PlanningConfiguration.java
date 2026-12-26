@@ -5,13 +5,16 @@ import com.example.shipmentloading.planning.application.KnownVehicleRepository;
 import com.example.shipmentloading.planning.application.ProcessedEventStore;
 import com.example.shipmentloading.planning.application.VehicleRegisteredHandler;
 import com.example.shipmentloading.planning.infrastructure.NonRetryableEventException;
+import com.example.shipmentloading.planning.infrastructure.ProcessingFailureNotifier;
 import com.example.shipmentloading.planning.infrastructure.persistence.*;
 import org.apache.kafka.clients.admin.NewTopic;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.TopicPartition;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.config.TopicBuilder;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.listener.ConsumerRecordRecoverer;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.transaction.support.TransactionOperations;
@@ -47,13 +50,18 @@ public class PlanningConfiguration {
     }
 
     @Bean
-    public DefaultErrorHandler kafkaErrorHandler(KafkaTemplate<String,String> kafkaTemplate) {
+    public DefaultErrorHandler kafkaErrorHandler(KafkaTemplate<String,String> kafkaTemplate, ProcessingFailureNotifier failureNotifier) {
 
-        DeadLetterPublishingRecoverer recoverer =
+        DeadLetterPublishingRecoverer dltRecoverer =
         new DeadLetterPublishingRecoverer(
             kafkaTemplate, (record, exception) -> new TopicPartition(Topics.FLEET_VEHICLE_EVENTS_DLT, record.partition()));
 
-        DefaultErrorHandler errorHandler = new DefaultErrorHandler(recoverer, new FixedBackOff(1000L, 2L));
+        ConsumerRecordRecoverer recoverer = (record,exception) -> {
+            dltRecoverer.accept(record,exception);
+            failureNotifier.notifyFailure(record,exception);
+        };
+
+        DefaultErrorHandler errorHandler = new DefaultErrorHandler(dltRecoverer, new FixedBackOff(1000L, 2L));
 
         errorHandler.addNotRetryableExceptions(NonRetryableEventException.class);
         errorHandler.setCommitRecovered(true);
