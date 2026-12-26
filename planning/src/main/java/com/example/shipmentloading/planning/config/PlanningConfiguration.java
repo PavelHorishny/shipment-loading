@@ -5,10 +5,7 @@ import com.example.shipmentloading.planning.application.KnownVehicleRepository;
 import com.example.shipmentloading.planning.application.ProcessedEventStore;
 import com.example.shipmentloading.planning.application.VehicleRegisteredHandler;
 import com.example.shipmentloading.planning.infrastructure.NonRetryableEventException;
-import com.example.shipmentloading.planning.infrastructure.persistence.JpaKnownVehicleRepository;
-import com.example.shipmentloading.planning.infrastructure.persistence.JpaProcessedEventStore;
-import com.example.shipmentloading.planning.infrastructure.persistence.SpringDataKnownVehicleRepository;
-import com.example.shipmentloading.planning.infrastructure.persistence.SpringDataProcessedMessageRepository;
+import com.example.shipmentloading.planning.infrastructure.persistence.*;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.common.TopicPartition;
 import org.springframework.context.annotation.Bean;
@@ -24,8 +21,9 @@ import org.springframework.util.backoff.FixedBackOff;
 public class PlanningConfiguration {
 
     @Bean
-    public KnownVehicleRepository knownVehicleRepository(SpringDataKnownVehicleRepository springDataRepository) {
-        return new JpaKnownVehicleRepository(springDataRepository);
+    public KnownVehicleRepository knownVehicleRepository(SpringDataKnownVehicleRepository springDataRepository,
+                                                         KnownVehiclePersistenceMapper mapper) {
+        return new JpaKnownVehicleRepository(springDataRepository, mapper);
     }
 
     @Bean

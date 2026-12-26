@@ -2,9 +2,11 @@ package com.example.shipmentloading;
 
 import com.example.shipmentloading.planning.domain.KnownVehicle;
 import com.example.shipmentloading.planning.infrastructure.persistence.JpaKnownVehicleRepository;
+import com.example.shipmentloading.planning.infrastructure.persistence.KnownVehiclePersistenceMapper;
 import com.example.shipmentloading.planning.infrastructure.persistence.SpringDataKnownVehicleRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mapstruct.factory.Mappers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
@@ -29,7 +31,7 @@ class JpaKnownVehicleRepositoryIT {
 
     @BeforeEach
     void setUp() {
-        repository = new JpaKnownVehicleRepository(springDataRepository);
+    repository = new JpaKnownVehicleRepository(springDataRepository, Mappers.getMapper(KnownVehiclePersistenceMapper.class));
     }
 
     @Test

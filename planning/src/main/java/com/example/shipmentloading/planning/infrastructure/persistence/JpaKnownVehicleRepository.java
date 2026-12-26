@@ -13,15 +13,16 @@ import java.util.UUID;
 public class JpaKnownVehicleRepository implements KnownVehicleRepository {
 
     private final SpringDataKnownVehicleRepository springDataRepository;
+    private final KnownVehiclePersistenceMapper mapper;
 
     @Override
     public void save(KnownVehicle vehicle) {
-        springDataRepository.save(toEntity(vehicle));
+        springDataRepository.save(mapper.toEntity(vehicle));
     }
 
     @Override
     public Optional<KnownVehicle> findById(UUID vehicleId) {
-        return springDataRepository.findWithEquipmentById(vehicleId).map(this::toDomain);
+        return springDataRepository.findWithEquipmentById(vehicleId).map(mapper::toDomain);
     }
 
     @Override
@@ -29,24 +30,4 @@ public class JpaKnownVehicleRepository implements KnownVehicleRepository {
         return (int) springDataRepository.count();
     }
 
-    private KnownVehicleEntity toEntity(KnownVehicle vehicle){
-        KnownVehicleEntity entity = new KnownVehicleEntity();
-        entity.setVehicleId(vehicle.vehicleId());
-        entity.setRegistrationNumber(vehicle.registrationNumber());
-        entity.setHomeBranchId(vehicle.homeBranchId());
-        entity.setMaxPayloadKg(vehicle.maxPayloadKg());
-        entity.setVolumeCm3(vehicle.volumeCm3());
-        entity.setEquipment(new HashSet<>(vehicle.equipment()));
-        return entity;
-    }
-    private KnownVehicle toDomain(KnownVehicleEntity entity){
-        return new KnownVehicle(
-                entity.getVehicleId(),
-                entity.getRegistrationNumber(),
-                entity.getHomeBranchId(),
-                entity.getMaxPayloadKg(),
-                entity.getVolumeCm3(),
-                List.copyOf(entity.getEquipment())
-        );
-    }
 }

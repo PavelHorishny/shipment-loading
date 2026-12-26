@@ -20,21 +20,22 @@ import java.util.UUID;
 public class JpaVehicleRepository implements VehicleRepository {
 
     private final SpringDataVehicleRepository springDataRepository;
+    private final VehiclePersistenceMapper mapper;
 
     @Override
     public void save(Vehicle vehicle) {
-        springDataRepository.save(toEntity(vehicle));
+        springDataRepository.save(mapper.toEntity(vehicle));
     }
 
     @Override
     public Optional<Vehicle> findById(UUID id) {
-        return springDataRepository.findWithEquipmentById(id).map(this::toDomain);
+        return springDataRepository.findWithEquipmentById(id).map(mapper::toDomain);
     }
 
     @Override
     public Optional<Vehicle> findByRegistrationNumber(RegistrationNumber registrationNumber) {
         return springDataRepository.findWithEquipmentByRegistrationNumber(registrationNumber.value())
-                .map(this::toDomain);
+                .map(mapper::toDomain);
     }
 
     @Override
@@ -43,34 +44,9 @@ public class JpaVehicleRepository implements VehicleRepository {
         Page<UUID> idsPage = springDataRepository.findPageOfIds(pageRequest);
 
         List<Vehicle> items = springDataRepository.findAllWithEquipmentByIdIn(idsPage.getContent()).stream()
-                .map(this::toDomain)
+                .map(mapper::toDomain)
                 .toList();
 
         return new PageResult<>(items, query.page(), query.size(), idsPage.getTotalElements());
-    }
-
-    //TODO switch to mapstruct
-    private VehicleEntity toEntity(Vehicle vehicle) {
-        VehicleEntity entity = new VehicleEntity();
-        entity.setId(vehicle.getId());
-        entity.setRegistrationNumber(vehicle.getRegistrationNumber().value());
-        entity.setLengthCm(vehicle.getCargoSpace().lengthCm());
-        entity.setWidthCm(vehicle.getCargoSpace().widthCm());
-        entity.setHeightCm(vehicle.getCargoSpace().heightCm());
-        entity.setMaxPayloadKg(vehicle.getCargoSpace().maxPayloadKg());
-        entity.setHomeBranchId(vehicle.getHomeBranchId());
-        entity.setStatus(vehicle.getStatus());
-        entity.setEquipment(new HashSet<>(vehicle.getEquipment()));
-        return entity;
-    }
-
-    private Vehicle toDomain(VehicleEntity entity) {
-        return Vehicle.restore(
-                entity.getId(),
-                new RegistrationNumber(entity.getRegistrationNumber()),
-                new CargoSpace(entity.getLengthCm(), entity.getWidthCm(), entity.getHeightCm(), entity.getMaxPayloadKg()),
-                entity.getEquipment(),
-                entity.getHomeBranchId(),
-                entity.getStatus());
     }
 }
