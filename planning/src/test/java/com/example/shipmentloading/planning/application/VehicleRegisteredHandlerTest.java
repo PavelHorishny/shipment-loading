@@ -6,7 +6,7 @@ import com.example.shipmentloading.planning.infrastructure.InMemoryKnownVehicleR
 import com.example.shipmentloading.planning.infrastructure.InMemoryProcessedEventStore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
+import org.springframework.transaction.support.TransactionOperations;
 
 import static com.example.shipmentloading.planning.fixtures.PlanningFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -23,7 +23,7 @@ class VehicleRegisteredHandlerTest {
     void setUp() {
         repository = new InMemoryKnownVehicleRepository();
         processedEventStore = new InMemoryProcessedEventStore();
-        handler = new VehicleRegisteredHandler(repository, processedEventStore);
+        handler = new VehicleRegisteredHandler(repository, processedEventStore, TransactionOperations.withoutTransaction());
     }
 
     @Test
@@ -54,7 +54,7 @@ class VehicleRegisteredHandlerTest {
     @Test
     void duplicateShouldNotCallSaveAgain() {
         KnownVehicleRepository spyRepository = spy(new InMemoryKnownVehicleRepository());
-        VehicleRegisteredHandler handlerWithSpy = new VehicleRegisteredHandler(spyRepository, processedEventStore);
+        VehicleRegisteredHandler handlerWithSpy = new VehicleRegisteredHandler(spyRepository, processedEventStore,TransactionOperations.withoutTransaction());
         VehicleRegisteredEvent event = aVehicleRegisteredEvent();
 
         handlerWithSpy.handle(event);

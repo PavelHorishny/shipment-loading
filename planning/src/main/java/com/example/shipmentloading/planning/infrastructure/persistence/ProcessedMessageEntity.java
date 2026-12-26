@@ -5,7 +5,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.NoArgsConstructor;
-import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Persistable;
 
 import java.time.Instant;
@@ -29,12 +28,12 @@ public class ProcessedMessageEntity implements Persistable<UUID> {
     }
 
     @Override
-    public @Nullable UUID getId() {
-        return null;
+    public UUID getId() {
+        return eventId;
     }
 
     @Override
     public boolean isNew() {
-        return false;
+        return true;
     }
 }

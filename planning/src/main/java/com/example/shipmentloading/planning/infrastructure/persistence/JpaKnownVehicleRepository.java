@@ -13,6 +13,7 @@ import java.util.UUID;
 public class JpaKnownVehicleRepository implements KnownVehicleRepository {
 
     private final SpringDataKnownVehicleRepository springDataRepository;
+
     @Override
     public void save(KnownVehicle vehicle) {
         springDataRepository.save(toEntity(vehicle));
@@ -20,7 +21,7 @@ public class JpaKnownVehicleRepository implements KnownVehicleRepository {
 
     @Override
     public Optional<KnownVehicle> findById(UUID vehicleId) {
-        return springDataRepository.findById(vehicleId).map(this::toDomain);
+        return springDataRepository.findWithEquipmentById(vehicleId).map(this::toDomain);
     }
 
     @Override

@@ -12,7 +12,6 @@ import java.util.UUID;
 
 public interface SpringDataVehicleRepository extends JpaRepository<VehicleEntity, UUID> {
 
-    Optional<VehicleEntity> findByRegistrationNumber(String registrationNumber);
 
     @Query("select v from VehicleEntity v left join fetch v.equipment where v.id = :id")
     Optional<VehicleEntity> findWithEquipmentById(@Param("id") UUID id);

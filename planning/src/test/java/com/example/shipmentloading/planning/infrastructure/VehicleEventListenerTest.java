@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.kafka.support.Acknowledgment;
+import org.springframework.transaction.support.TransactionOperations;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.time.Instant;
@@ -33,7 +34,7 @@ class VehicleEventListenerTest {
     void setUp() {
         repository = new InMemoryKnownVehicleRepository();
         VehicleRegisteredHandler handler =
-                new VehicleRegisteredHandler(repository, new InMemoryProcessedEventStore());
+                new VehicleRegisteredHandler(repository, new InMemoryProcessedEventStore(), TransactionOperations.withoutTransaction());
         listener = new VehicleEventListener(jsonMapper, handler);
         ack = mock(Acknowledgment.class);
     }
@@ -94,7 +95,7 @@ class VehicleEventListenerTest {
         // свой набор: репозиторий-шпион, чтобы посчитать вызовы save
         KnownVehicleRepository spyRepository = spy(new InMemoryKnownVehicleRepository());
         VehicleRegisteredHandler handler =
-                new VehicleRegisteredHandler(spyRepository, new InMemoryProcessedEventStore());
+                new VehicleRegisteredHandler(spyRepository, new InMemoryProcessedEventStore(), TransactionOperations.withoutTransaction());
         VehicleEventListener concurrentListener = new VehicleEventListener(jsonMapper, handler);
 
         String json = jsonMapper.writeValueAsString(aVehicleRegisteredEvent());
