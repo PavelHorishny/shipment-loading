@@ -17,7 +17,7 @@ public class JdbcProcessedEventStore implements ProcessedEventStore {
                 "SELECT EXISTS (SELECT 1 FROM planning.processed_messages WHERE event_id = ?)",
                 Boolean.class,
                 eventId);
-        return Boolean.TRUE.equals(exists);
+        return Boolean.TRUE.equals(exists); //лишние
     }
 
     @Override
