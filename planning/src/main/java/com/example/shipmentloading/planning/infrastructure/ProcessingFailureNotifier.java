@@ -22,7 +22,11 @@ public class ProcessingFailureNotifier {
 
     public void notifyFailure(ConsumerRecord<String, String> record, Exception exception) {
         Throwable cause = exception.getCause() != null ? exception.getCause() : exception;
-        EventHeader header = tryReadHeader(record.value());
+
+        String key = record.key() != null ? record.key() : null;
+        String json = record.value() instanceof String value ? value : null;
+
+        EventHeader header = tryReadHeader(json);
 
         EventProcessingFailedEvent failure = new EventProcessingFailedEvent(
                 UUID.randomUUID(),
@@ -35,15 +39,18 @@ public class ProcessingFailureNotifier {
                 cause.getClass().getSimpleName(),
                 cause.getMessage());
 
-        kafkaTemplate.send(Topics.PLANNING_PROCESSING_FAILURES, record.key(), jsonMapper.writeValueAsString(failure));
-        log.warn("[planning] Reported processing failure of {} to sender: {}", record.key(), cause.getMessage());
+        kafkaTemplate.send(Topics.PLANNING_PROCESSING_FAILURES, key, jsonMapper.writeValueAsString(failure));
+        log.warn("[planning] Reported processing failure of {} to sender: {}", key, cause.getMessage());
     }
 
     private EventHeader tryReadHeader(String json) {
+        if (json == null) {
+            return null;
+        }
         try {
             return jsonMapper.readValue(json, EventHeader.class);
         } catch (Exception e) {
-            return null;     // битый JSON: заголовок не достать, отправим без causation
+            return null;
         }
     }
 }
