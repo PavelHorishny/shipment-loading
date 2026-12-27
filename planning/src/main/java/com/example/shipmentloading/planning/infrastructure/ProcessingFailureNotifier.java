@@ -20,10 +20,10 @@ public class ProcessingFailureNotifier {
     private final KafkaTemplate<String, String> kafkaTemplate;
     private final JsonMapper jsonMapper;
 
-    public void notifyFailure(ConsumerRecord<String, String> record, Exception exception) {
+    public void notifyFailure(ConsumerRecord<?, ?> record, Exception exception) {
         Throwable cause = exception.getCause() != null ? exception.getCause() : exception;
 
-        String key = record.key() != null ? record.key() : null;
+        String key = record.key() != null ? record.key().toString() : null;
         String json = record.value() instanceof String value ? value : null;
 
         EventHeader header = tryReadHeader(json);

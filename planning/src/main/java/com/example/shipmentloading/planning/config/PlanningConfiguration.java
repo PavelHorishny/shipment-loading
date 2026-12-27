@@ -50,6 +50,11 @@ public class PlanningConfiguration {
     }
 
     @Bean
+    public NewTopic processingFailuresTopic() {
+        return TopicBuilder.name(Topics.PLANNING_PROCESSING_FAILURES).partitions(3).replicas(1).build();
+    }
+
+    @Bean
     public DefaultErrorHandler kafkaErrorHandler(KafkaTemplate<String,String> kafkaTemplate, ProcessingFailureNotifier failureNotifier) {
 
         DeadLetterPublishingRecoverer dltRecoverer =
@@ -61,7 +66,7 @@ public class PlanningConfiguration {
             failureNotifier.notifyFailure(record,exception);
         };
 
-        DefaultErrorHandler errorHandler = new DefaultErrorHandler(dltRecoverer, new FixedBackOff(1000L, 2L));
+        DefaultErrorHandler errorHandler = new DefaultErrorHandler(recoverer, new FixedBackOff(1000L, 2L));
 
         errorHandler.addNotRetryableExceptions(NonRetryableEventException.class);
         errorHandler.setCommitRecovered(true);
