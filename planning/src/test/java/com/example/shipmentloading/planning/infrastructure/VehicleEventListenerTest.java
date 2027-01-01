@@ -141,41 +141,5 @@ class VehicleEventListenerTest {
         return new ConsumerRecord<>(Topics.FLEET_VEHICLE_EVENTS, 0, 0L, "some-key", value);
     }
 
-/*    @Test
-    void shouldRejectEventWithoutVehicleId() {
-        VehicleRegisteredEvent event = aVehicleRegisteredEvent();
-        String json = jsonMapper.writeValueAsString(event)
-                .replace("\"" + event.vehicleId() + "\"", "null");
-
-        InvalidEventDataException exception = assertThrows(InvalidEventDataException.class,
-                () -> listener.onVehicleEvent(record(json), ack));
-
-        assertTrue(exception.getMessage().contains("vehicleId is missing"));
-        assertEquals(0, repository.count());
-        verify(ack, never()).acknowledge();
-    }
-
-    @Test
-    void shouldReportAllProblemsAtOnce() {
-        VehicleRegisteredEvent event = new VehicleRegisteredEvent(
-                UUID.randomUUID(),
-                VehicleRegisteredEvent.TYPE,
-                VehicleRegisteredEvent.CURRENT_VERSION,
-                Instant.now(),
-                UUID.randomUUID(),
-                "WX12345",
-                "  ",
-                0,
-                36_000_000L,
-                List.of());
-        String json = jsonMapper.writeValueAsString(event);
-
-        InvalidEventDataException exception = assertThrows(InvalidEventDataException.class,
-                () -> listener.onVehicleEvent(record(json), ack));
-
-        assertTrue(exception.getMessage().contains("homeBranchId is missing"));
-        assertTrue(exception.getMessage().contains("maxPayloadKg must be positive"));
-    }*/
-
 
 }
