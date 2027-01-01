@@ -13,7 +13,6 @@
     <artifactId>app</artifactId>
 
     <dependencies>
-        <!-- Наши модули: app собирает их в одно приложение -->
         <dependency>
             <groupId>com.example</groupId>
             <artifactId>shipment</artifactId>
