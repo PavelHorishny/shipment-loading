@@ -17,22 +17,6 @@ public class VehicleRegisteredHandler {
 
   @Transactional
   public void handle(VehicleRegisteredEvent event) {
-
-/*    if (processedEventStore.isProcessed(event.eventId())) {
-      log.info("[planning] Duplicate event {} skipping", event.eventId());
-      return;
-    }*/
-
-    try {
-      //transaction.executeWithoutResult(status -> store(event));
-      //TODO remove transactionalOperations everyWhere
-      store(event);
-    } catch (EventAlreadyProcessedException e) {
-      log.info("[planning] Duplicate event {} detected by database, skipping", event.eventId());
-    }
-  }
-
-  private void store(VehicleRegisteredEvent event) {
     processedEventStore.markAsProcessed(event.eventId());
     KnownVehicle vehicle =
         new KnownVehicle(
