@@ -2,6 +2,7 @@ package com.example.shipmentloading.planning.infrastructure;
 
 import com.example.shipmentloading.events.Topics;
 import com.example.shipmentloading.events.VehicleRegisteredEvent;
+import com.example.shipmentloading.planning.application.EventAlreadyProcessedException;
 import com.example.shipmentloading.planning.application.VehicleRegisteredHandler;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -43,7 +44,11 @@ public class VehicleEventListener {
       throw new UnsupportedEventVersionException(event.eventType(), event.version());
     }
     validate(event);
-    vehicleRegisteredHandler.handle(event);
+    try {
+      vehicleRegisteredHandler.handle(event);
+    } catch (EventAlreadyProcessedException e) {
+      log.info("[planning] Duplicate event {} skipping", event.eventId());
+    }
     commit(record, ack);
   }
 
@@ -67,7 +72,8 @@ public class VehicleEventListener {
       throw new MalformedEventException("Cannot parse " + type.getSimpleName(), e);
     }
   }
-//move to handler
+
+  // move to handler
   private void validate(VehicleRegisteredEvent event) {
     List<String> problems = new ArrayList<>();
 
