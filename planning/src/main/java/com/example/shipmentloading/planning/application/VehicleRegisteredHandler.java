@@ -5,7 +5,7 @@ import com.example.shipmentloading.planning.domain.KnownVehicle;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionOperations;
+
 
 @Slf4j
 @RequiredArgsConstructor
@@ -13,7 +13,6 @@ public class VehicleRegisteredHandler {
 
   private final KnownVehicleRepository knownVehicleRepository;
   private final ProcessedEventStore processedEventStore;
-  private final TransactionOperations transaction;
 
   @Transactional
   public void handle(VehicleRegisteredEvent event) {

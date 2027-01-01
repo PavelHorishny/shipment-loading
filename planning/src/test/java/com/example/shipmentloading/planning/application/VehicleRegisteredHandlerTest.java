@@ -6,7 +6,7 @@ import com.example.shipmentloading.planning.infrastructure.InMemoryKnownVehicleR
 import com.example.shipmentloading.planning.infrastructure.InMemoryProcessedEventStore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.transaction.support.TransactionOperations;
+
 
 import static com.example.shipmentloading.planning.fixtures.PlanningFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -23,7 +23,7 @@ class VehicleRegisteredHandlerTest {
     void setUp() {
         repository = new InMemoryKnownVehicleRepository();
         processedEventStore = new InMemoryProcessedEventStore();
-        handler = new VehicleRegisteredHandler(repository, processedEventStore, TransactionOperations.withoutTransaction());
+        handler = new VehicleRegisteredHandler(repository, processedEventStore);
     }
 
     @Test
@@ -45,8 +45,8 @@ class VehicleRegisteredHandlerTest {
         VehicleRegisteredEvent event = aVehicleRegisteredEvent();
 
         handler.handle(event);
-        handler.handle(event); // повторная доставка — at-least-once
-
+        assertThrows(EventAlreadyProcessedException.class,
+                () -> handler.handle(event));
         assertEquals(1, repository.count());
     }
 
@@ -54,11 +54,12 @@ class VehicleRegisteredHandlerTest {
     @Test
     void duplicateShouldNotCallSaveAgain() {
         KnownVehicleRepository spyRepository = spy(new InMemoryKnownVehicleRepository());
-        VehicleRegisteredHandler handlerWithSpy = new VehicleRegisteredHandler(spyRepository, processedEventStore,TransactionOperations.withoutTransaction());
+        VehicleRegisteredHandler handlerWithSpy = new VehicleRegisteredHandler(spyRepository, processedEventStore);
         VehicleRegisteredEvent event = aVehicleRegisteredEvent();
 
         handlerWithSpy.handle(event);
-        handlerWithSpy.handle(event);
+        assertThrows(EventAlreadyProcessedException.class,
+                () -> handlerWithSpy.handle(event));
 
         verify(spyRepository, times(1)).save(any());
     }

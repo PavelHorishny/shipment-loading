@@ -1,6 +1,7 @@
 package com.example.shipmentloading;
 
 import com.example.shipmentloading.events.VehicleRegisteredEvent;
+import com.example.shipmentloading.planning.application.EventAlreadyProcessedException;
 import com.example.shipmentloading.planning.application.KnownVehicleRepository;
 import com.example.shipmentloading.planning.application.ProcessedEventStore;
 import com.example.shipmentloading.planning.application.VehicleRegisteredHandler;
@@ -8,7 +9,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import java.time.Instant;
@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.doReturn;
+
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
@@ -56,7 +56,7 @@ class VehicleRegisteredHandlerIT {
         VehicleRegisteredEvent event = anEvent("WA54321");
 
         handler.handle(event);
-        assertDoesNotThrow(() -> handler.handle(event));
+        assertThrows(EventAlreadyProcessedException.class,()->handler.handle(event));
 
         assertTrue(knownVehicleRepository.findById(event.vehicleId()).isPresent());
     }
@@ -67,9 +67,7 @@ class VehicleRegisteredHandlerIT {
 
         processedEventStore.markAsProcessed(event.eventId());
 
-        doReturn(false).when(processedEventStore).isProcessed(event.eventId());
-
-        assertDoesNotThrow(() -> handler.handle(event));
+        assertThrows(EventAlreadyProcessedException.class,()->handler.handle(event));
 
         assertTrue(knownVehicleRepository.findById(event.vehicleId()).isEmpty());
     }
