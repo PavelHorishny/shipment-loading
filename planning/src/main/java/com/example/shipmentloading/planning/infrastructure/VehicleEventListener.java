@@ -3,6 +3,7 @@ package com.example.shipmentloading.planning.infrastructure;
 import com.example.shipmentloading.events.Topics;
 import com.example.shipmentloading.events.VehicleRegisteredEvent;
 import com.example.shipmentloading.planning.application.EventAlreadyProcessedException;
+import com.example.shipmentloading.planning.application.InvalidEventDataException;
 import com.example.shipmentloading.planning.application.VehicleRegisteredHandler;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -1,6 +1,7 @@
 package com.example.shipmentloading.planning.config;
 
 import com.example.shipmentloading.events.Topics;
+import com.example.shipmentloading.planning.application.InvalidEventDataException;
 import com.example.shipmentloading.planning.application.KnownVehicleRepository;
 import com.example.shipmentloading.planning.application.ProcessedEventStore;
 import com.example.shipmentloading.planning.application.VehicleRegisteredHandler;
@@ -65,7 +66,7 @@ public class PlanningConfiguration {
 
         DefaultErrorHandler errorHandler = new DefaultErrorHandler(recoverer, new FixedBackOff(1000L, 2L));
 
-        errorHandler.addNotRetryableExceptions(NonRetryableEventException.class);
+        errorHandler.addNotRetryableExceptions(NonRetryableEventException.class, InvalidEventDataException.class);
         errorHandler.setCommitRecovered(true);
 
         return errorHandler;

@@ -2,6 +2,7 @@ package com.example.shipmentloading.planning.infrastructure;
 
 import com.example.shipmentloading.events.Topics;
 import com.example.shipmentloading.events.VehicleRegisteredEvent;
+import com.example.shipmentloading.planning.application.InvalidEventDataException;
 import com.example.shipmentloading.planning.application.KnownVehicleRepository;
 import com.example.shipmentloading.planning.application.VehicleRegisteredHandler;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
