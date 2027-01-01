@@ -58,7 +58,6 @@ class VehicleFlowIT {
     @Autowired
     private KafkaContainer kafka;
 
-    // Настоящий репозиторий planning, но Mockito "подсматривает" за вызовами
     @MockitoSpyBean
     private KnownVehicleRepository knownVehicleRepository;
 
@@ -96,6 +95,7 @@ class VehicleFlowIT {
         String key = UUID.randomUUID().toString();
         VehicleRegisteredEvent event = anEvent(UUID.randomUUID(), "IT20001");
         VehicleRegisteredEvent marker = anEvent(UUID.randomUUID(), "IT20002");
+        String eventJson = toJson(event);
 
         send(key, toJson(event));
         send(key, toJson(event));
@@ -105,6 +105,8 @@ class VehicleFlowIT {
 
         verify(knownVehicleRepository, times(1))
                 .save(argThat(vehicle -> vehicle.vehicleId().equals(event.vehicleId())));
+
+        assertTrue(readDlt().stream().noneMatch(record -> eventJson.equals(record.value())),"duplicate event must not go to DLT");
     }
 
 
