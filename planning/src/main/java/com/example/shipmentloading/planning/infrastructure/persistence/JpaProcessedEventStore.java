@@ -22,6 +22,7 @@ public class JpaProcessedEventStore implements ProcessedEventStore {
     repository.saveAndFlush(new ProcessedMessageEntity(eventId));
     }catch (DataIntegrityViolationException e){
       throw new EventAlreadyProcessedException(eventId,e);
+      //TODO check what exectly went wrong to
     }
   }
 }

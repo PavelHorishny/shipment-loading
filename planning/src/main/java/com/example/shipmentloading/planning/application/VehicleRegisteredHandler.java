@@ -4,6 +4,7 @@ import com.example.shipmentloading.events.VehicleRegisteredEvent;
 import com.example.shipmentloading.planning.domain.KnownVehicle;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionOperations;
 
 @Slf4j
@@ -14,15 +15,18 @@ public class VehicleRegisteredHandler {
   private final ProcessedEventStore processedEventStore;
   private final TransactionOperations transaction;
 
+  @Transactional
   public void handle(VehicleRegisteredEvent event) {
 
-    if (processedEventStore.isProcessed(event.eventId())) {
+/*    if (processedEventStore.isProcessed(event.eventId())) {
       log.info("[planning] Duplicate event {} skipping", event.eventId());
       return;
-    }
+    }*/
 
     try {
-      transaction.executeWithoutResult(status -> store(event));
+      //transaction.executeWithoutResult(status -> store(event));
+      //TODO remove transactionalOperations everyWhere
+      store(event);
     } catch (EventAlreadyProcessedException e) {
       log.info("[planning] Duplicate event {} detected by database, skipping", event.eventId());
     }

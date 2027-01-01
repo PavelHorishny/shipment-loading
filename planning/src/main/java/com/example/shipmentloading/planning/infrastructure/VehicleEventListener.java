@@ -67,7 +67,7 @@ public class VehicleEventListener {
       throw new MalformedEventException("Cannot parse " + type.getSimpleName(), e);
     }
   }
-
+//move to handler
   private void validate(VehicleRegisteredEvent event) {
     List<String> problems = new ArrayList<>();
 
