@@ -3,3 +3,5 @@ databaseChangeLog:
      file: db/changelog/001-planning-schema.sql
   - include:
       file: db/changelog/002-fleet-schema.sql
+  - include:
+      file: db/changelog/003-fleet-processing-failures.sql

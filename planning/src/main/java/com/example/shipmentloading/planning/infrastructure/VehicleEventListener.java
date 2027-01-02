@@ -2,6 +2,7 @@ package com.example.shipmentloading.planning.infrastructure;
 
 import com.example.shipmentloading.events.Topics;
 import com.example.shipmentloading.events.VehicleRegisteredEvent;
+import com.example.shipmentloading.planning.application.EventAlreadyProcessedException;
 import com.example.shipmentloading.planning.application.VehicleRegisteredHandler;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -12,9 +13,6 @@ import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 import org.springframework.kafka.support.Acknowledgment;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Slf4j
 @Component
@@ -42,8 +40,12 @@ public class VehicleEventListener {
     if (event.version() > VehicleRegisteredEvent.CURRENT_VERSION) {
       throw new UnsupportedEventVersionException(event.eventType(), event.version());
     }
-    validate(event);
-    vehicleRegisteredHandler.handle(event);
+
+    try {
+      vehicleRegisteredHandler.handle(event);
+    } catch (EventAlreadyProcessedException e) {
+      log.info("[planning] Duplicate event {} skipping", event.eventId());
+    }
     commit(record, ack);
   }
 
@@ -68,30 +70,4 @@ public class VehicleEventListener {
     }
   }
 
-  private void validate(VehicleRegisteredEvent event) {
-    List<String> problems = new ArrayList<>();
-
-    if (event.eventId() == null) {
-      problems.add("eventId is missing");
-    }
-    if (event.vehicleId() == null) {
-      problems.add("vehicleId is missing");
-    }
-    if (StringUtils.isBlank(event.registrationNumber())) {
-      problems.add("registrationNumber is missing");
-    }
-    if (StringUtils.isBlank(event.homeBranchId())) {
-      problems.add("homeBranchId is missing");
-    }
-    if (event.maxPayloadKg() <= 0) {
-      problems.add("maxPayloadKg must be positive");
-    }
-    if (event.volumeCm3() <= 0) {
-      problems.add("volumeCm3 must be positive");
-    }
-
-    if (!problems.isEmpty()) {
-      throw new InvalidEventDataException(event.eventType(), problems);
-    }
-  }
 }

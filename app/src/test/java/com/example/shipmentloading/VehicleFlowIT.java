@@ -4,6 +4,7 @@ import com.example.shipmentloading.events.Topics;
 import com.example.shipmentloading.events.VehicleRegisteredEvent;
 import com.example.shipmentloading.fleet.web.VehicleResponse;
 import com.example.shipmentloading.planning.application.KnownVehicleRepository;
+import com.example.shipmentloading.planning.application.VehicleRegisteredHandler;
 import com.example.shipmentloading.planning.domain.KnownVehicle;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -58,9 +59,11 @@ class VehicleFlowIT {
     @Autowired
     private KafkaContainer kafka;
 
-    // Настоящий репозиторий planning, но Mockito "подсматривает" за вызовами
     @MockitoSpyBean
     private KnownVehicleRepository knownVehicleRepository;
+
+    @MockitoSpyBean
+    private VehicleRegisteredHandler vehicleRegisteredHandler;
 
 
     @Test
@@ -96,6 +99,7 @@ class VehicleFlowIT {
         String key = UUID.randomUUID().toString();
         VehicleRegisteredEvent event = anEvent(UUID.randomUUID(), "IT20001");
         VehicleRegisteredEvent marker = anEvent(UUID.randomUUID(), "IT20002");
+        String eventJson = toJson(event);
 
         send(key, toJson(event));
         send(key, toJson(event));
@@ -105,6 +109,8 @@ class VehicleFlowIT {
 
         verify(knownVehicleRepository, times(1))
                 .save(argThat(vehicle -> vehicle.vehicleId().equals(event.vehicleId())));
+
+        assertTrue(readDlt().stream().noneMatch(record -> eventJson.equals(record.value())),"duplicate event must not go to DLT");
     }
 
 
@@ -187,5 +193,30 @@ class VehicleFlowIT {
             consumer.poll(Duration.ofSeconds(2)).forEach(records::add);
             return records;
         }
+    }
+
+    @Test
+    void invalidEventShouldGoToDltWithoutRetries() throws Exception {
+        String key = UUID.randomUUID().toString();
+        VehicleRegisteredEvent invalid = anEvent(null, "IT50001");
+        VehicleRegisteredEvent marker = anEvent(UUID.randomUUID(), "IT50002");
+        String invalidJson = toJson(invalid);
+
+        send(key, invalidJson);
+        send(key, toJson(marker));
+
+        await().atMost(WAIT).until(() -> knownVehicleRepository.findById(marker.vehicleId()).isPresent());
+
+        verify(vehicleRegisteredHandler, times(1))
+                .handle(argThat(event -> event.eventId().equals(invalid.eventId())));
+
+        await().atMost(WAIT).untilAsserted(() -> {
+            ConsumerRecord<String, String> dead = readDlt().stream()
+                    .filter(record -> invalidJson.equals(record.value()))
+                    .findFirst()
+                    .orElseThrow();
+            String cause = new String(dead.headers().lastHeader(KafkaHeaders.DLT_EXCEPTION_CAUSE_FQCN).value());
+            assertTrue(cause.endsWith("InvalidEventDataException"));
+        });
     }
 }
