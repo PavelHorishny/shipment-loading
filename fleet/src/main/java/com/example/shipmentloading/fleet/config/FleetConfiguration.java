@@ -1,13 +1,12 @@
 package com.example.shipmentloading.fleet.config;
 
 import com.example.shipmentloading.events.Topics;
+import com.example.shipmentloading.fleet.application.ProcessingFailuresRepository;
 import com.example.shipmentloading.fleet.application.VehicleEventPublisher;
 import com.example.shipmentloading.fleet.application.VehicleRepository;
 import com.example.shipmentloading.fleet.application.VehicleService;
 import com.example.shipmentloading.fleet.infrastructure.*;
-import com.example.shipmentloading.fleet.infrastructure.persistence.JpaVehicleRepository;
-import com.example.shipmentloading.fleet.infrastructure.persistence.SpringDataVehicleRepository;
-import com.example.shipmentloading.fleet.infrastructure.persistence.VehiclePersistenceMapper;
+import com.example.shipmentloading.fleet.infrastructure.persistence.*;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -42,5 +41,11 @@ public class FleetConfiguration {
                 .partitions(3)
                 .replicas(1)
                 .build();
+    }
+
+    @Bean
+    public ProcessingFailuresRepository processingFailureRepository(SpringDataProcessingFailureRepository springDataRepository,
+                                                                    ProcessingFailurePersistenceMapper mapper) {
+        return new JpaProcessingFailureRepository(springDataRepository, mapper);
     }
 }
