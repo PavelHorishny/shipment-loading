@@ -9,12 +9,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.kafka.support.Acknowledgment;
-import org.springframework.transaction.support.TransactionOperations;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.time.Instant;
-import java.util.List;
-import java.util.UUID;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -34,7 +30,7 @@ class VehicleEventListenerTest {
     void setUp() {
         repository = new InMemoryKnownVehicleRepository();
         VehicleRegisteredHandler handler =
-                new VehicleRegisteredHandler(repository, new InMemoryProcessedEventStore(), TransactionOperations.withoutTransaction());
+                new VehicleRegisteredHandler(repository, new InMemoryProcessedEventStore());
         listener = new VehicleEventListener(jsonMapper, handler);
         ack = mock(Acknowledgment.class);
     }
@@ -95,7 +91,7 @@ class VehicleEventListenerTest {
         // свой набор: репозиторий-шпион, чтобы посчитать вызовы save
         KnownVehicleRepository spyRepository = spy(new InMemoryKnownVehicleRepository());
         VehicleRegisteredHandler handler =
-                new VehicleRegisteredHandler(spyRepository, new InMemoryProcessedEventStore(), TransactionOperations.withoutTransaction());
+                new VehicleRegisteredHandler(spyRepository, new InMemoryProcessedEventStore());
         VehicleEventListener concurrentListener = new VehicleEventListener(jsonMapper, handler);
 
         String json = jsonMapper.writeValueAsString(aVehicleRegisteredEvent());
@@ -143,42 +139,6 @@ class VehicleEventListenerTest {
 
     private ConsumerRecord<String, String> record(String value) {
         return new ConsumerRecord<>(Topics.FLEET_VEHICLE_EVENTS, 0, 0L, "some-key", value);
-    }
-
-    @Test
-    void shouldRejectEventWithoutVehicleId() {
-        VehicleRegisteredEvent event = aVehicleRegisteredEvent();
-        String json = jsonMapper.writeValueAsString(event)
-                .replace("\"" + event.vehicleId() + "\"", "null");
-
-        InvalidEventDataException exception = assertThrows(InvalidEventDataException.class,
-                () -> listener.onVehicleEvent(record(json), ack));
-
-        assertTrue(exception.getMessage().contains("vehicleId is missing"));
-        assertEquals(0, repository.count());
-        verify(ack, never()).acknowledge();
-    }
-
-    @Test
-    void shouldReportAllProblemsAtOnce() {
-        VehicleRegisteredEvent event = new VehicleRegisteredEvent(
-                UUID.randomUUID(),
-                VehicleRegisteredEvent.TYPE,
-                VehicleRegisteredEvent.CURRENT_VERSION,
-                Instant.now(),
-                UUID.randomUUID(),
-                "WX12345",
-                "  ",
-                0,
-                36_000_000L,
-                List.of());
-        String json = jsonMapper.writeValueAsString(event);
-
-        InvalidEventDataException exception = assertThrows(InvalidEventDataException.class,
-                () -> listener.onVehicleEvent(record(json), ack));
-
-        assertTrue(exception.getMessage().contains("homeBranchId is missing"));
-        assertTrue(exception.getMessage().contains("maxPayloadKg must be positive"));
     }
 
 

@@ -1,6 +1,7 @@
 package com.example.shipmentloading.planning.config;
 
 import com.example.shipmentloading.events.Topics;
+import com.example.shipmentloading.planning.application.InvalidEventDataException;
 import com.example.shipmentloading.planning.application.KnownVehicleRepository;
 import com.example.shipmentloading.planning.application.ProcessedEventStore;
 import com.example.shipmentloading.planning.application.VehicleRegisteredHandler;
@@ -8,7 +9,6 @@ import com.example.shipmentloading.planning.infrastructure.NonRetryableEventExce
 import com.example.shipmentloading.planning.infrastructure.ProcessingFailureNotifier;
 import com.example.shipmentloading.planning.infrastructure.persistence.*;
 import org.apache.kafka.clients.admin.NewTopic;
-import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.TopicPartition;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,7 +17,6 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.ConsumerRecordRecoverer;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
-import org.springframework.transaction.support.TransactionOperations;
 import org.springframework.util.backoff.FixedBackOff;
 
 @Configuration
@@ -36,9 +35,8 @@ public class PlanningConfiguration {
 
     @Bean
     public VehicleRegisteredHandler vehicleRegisteredHandler (KnownVehicleRepository knownVehicleRepository,
-                                                              ProcessedEventStore processedEventStore,
-                                                              TransactionOperations transactionOperations) {
-        return new VehicleRegisteredHandler(knownVehicleRepository, processedEventStore, transactionOperations);
+                                                              ProcessedEventStore processedEventStore) {
+        return new VehicleRegisteredHandler(knownVehicleRepository, processedEventStore);
     }
 
     @Bean
@@ -68,7 +66,7 @@ public class PlanningConfiguration {
 
         DefaultErrorHandler errorHandler = new DefaultErrorHandler(recoverer, new FixedBackOff(1000L, 2L));
 
-        errorHandler.addNotRetryableExceptions(NonRetryableEventException.class);
+        errorHandler.addNotRetryableExceptions(NonRetryableEventException.class, InvalidEventDataException.class);
         errorHandler.setCommitRecovered(true);
 
         return errorHandler;
